@@ -16,6 +16,7 @@ Express API for ESPRIT accounts and attestation documents. The server is the rep
 | Path | What it holds |
 |---|---|
 | `CONTEXT.md` | nouns, verbs, and first-order hits |
+| `map/` | noms, verbes, impact. Entrée : [map/AGENTS.md](map/AGENTS.md). |
 | `README.md` | clone, install, run |
 | `index.js`, `config/`, `controller/`, `model/`, `routers/` | the server. Edit code here. |
 | `.cursor/skills/icm-architect/` | the method behind this layout |

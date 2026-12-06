@@ -2,7 +2,7 @@
 
 Verified against commit `9b61800` on 2026-12-05. Citations are `path:line` in the server tree. If this file and the code disagree, the code wins.
 
-This file is the map on purpose. The server is about a dozen source files, so the nouns stay here. There is no `objects/` shelf. [AGENTS.md](AGENTS.md) only routes.
+Noun sentences stay in this file. Walkable cards live in [map/AGENTS.md](map/AGENTS.md). This file does not repeat those cards. [AGENTS.md](AGENTS.md) routes.
 
 ## Inputs
 
