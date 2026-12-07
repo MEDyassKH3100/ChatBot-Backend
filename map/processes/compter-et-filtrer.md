@@ -38,3 +38,4 @@ Entrée : un jeton admin, et pour les filtres la query string. Mouvement : `coun
 
 - Objects: [Compte](../objects/compte/compte.md), [Document](../objects/document/document.md)
 - Source: `controller/admin.controller.js`
+- Finding : [SEC-04](../../docs/audit/technical-debt.md). `req.query` passe à `find`. L’effet en base n’a pas été exécuté.

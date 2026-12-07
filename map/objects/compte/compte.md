@@ -42,3 +42,4 @@ L’email d’école et le hash sont la porte du login. Ce n’est pas un profil
 
 - Source: [model/user.model.js](../../../model/user.model.js)
 - Audit: [database-audit.md](../../../docs/audit/database-audit.md)
+- Findings : [SEC-01](../../../docs/audit/technical-debt.md), [SEC-06](../../../docs/audit/technical-debt.md), [SEC-08](../../../docs/audit/technical-debt.md). Emplacements seulement, pas les valeurs.

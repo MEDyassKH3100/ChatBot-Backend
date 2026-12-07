@@ -42,5 +42,6 @@ Le rôle voyage dans le jeton. `adminauth.js` ne recharge pas le compte. Changer
 
 - Source: [auth.js](../../../auth.js)
 - Audit: [security-audit.md](../../../docs/audit/security-audit.md)
+- Findings : [SEC-02](../../../docs/audit/technical-debt.md), [SEC-09](../../../docs/audit/technical-debt.md), [SEC-14](../../../docs/technical-debt/inventory.md). Le secret n’est pas recopié ici.
 
 Aucune requête POST /user/login n'a été envoyée pendant cette documentation. Lecture seule.

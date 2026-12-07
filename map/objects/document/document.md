@@ -43,3 +43,4 @@ Le statut et le type sont des chaînes que les compteurs admin comparent telles 
 
 - Source: [model/attestation.model.js](../../../model/attestation.model.js)
 - Audit: [database-audit.md](../../../docs/audit/database-audit.md)
+- Finding : [SEC-07](../../../docs/audit/technical-debt.md). Liste, lecture, mise à jour, suppression et `generatePDF` ne comparent pas `studentId` au jeton. La création le pose depuis le jeton. `PUT` passe `req.body` à `findByIdAndUpdate` (`attestation.controller.js:64-67`). Non rejoué.
