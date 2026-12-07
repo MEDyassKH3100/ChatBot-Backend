@@ -1,6 +1,6 @@
 # CONTEXT.md - what this backend is
 
-Verified against commit `9b61800` on 2026-12-05. Citations are `path:line` in the server tree. If this file and the code disagree, the code wins.
+Verified against commit `4c271d9` on 2026-12-07. That commit moved the same application files to the repository root. Citations are `path:line` in the server tree. If this file and the code disagree, the code wins.
 
 Noun sentences stay in this file. Walkable cards live in [map/AGENTS.md](map/AGENTS.md). This file does not repeat those cards. [AGENTS.md](AGENTS.md) routes.
 
@@ -37,7 +37,7 @@ An ESPRIT account, student or admin. Code name: mongoose model `User` in [user.m
 
 The schema is strict because the product is a school directory: `email` must match `prenom.nom@esprit.tn`, `cin` and `identifiant` are required only when `role` is `user`, and `mdp` is hashed in a pre-save hook when it changes (`user.model.js:7-105`).
 
-Loading the file registers two models on one schema. `db.model("user", ...)` runs, then `module.exports` is replaced by `mongoose.model("User", ...)` (`user.model.js:109-111`). Attestations join `User`, not `user` (`attestation.model.js:13`).
+Loading the file registers two models on one schema. `db.model("user", ...)` runs, then `module.exports` is replaced by `mongoose.model("User", ...)` (`user.model.js:109-111`). Attestations join `User`, not `user` (`attestation.model.js:12`).
 
 **Connected to:** [attestation.model.js](model/attestation.model.js) (`studentId`), [auth.js](auth.js) (token payload `{id, role}`), [admin.controller.js](controller/admin.controller.js) (counts by `role`).
 

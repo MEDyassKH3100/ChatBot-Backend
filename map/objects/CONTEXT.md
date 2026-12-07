@@ -1,9 +1,7 @@
 # Objets
 
-Trois groupes approuvés. Les fiches sont écrites après ce catalogue.
+Trois groupes. Pas de groupe admin, service, ni Gemini.
 
-- compte — `compte/compte.md`
-- document — `document/document.md` et `document/lettre.md`
-- garde — `garde/jeton.md`
-
-Pas de groupe admin, service, ni Gemini.
+- compte — [compte.md](compte/compte.md)
+- document — [document.md](document/document.md) et [lettre.md](document/lettre.md)
+- garde — [jeton.md](garde/jeton.md)

@@ -6,7 +6,7 @@ API Express d’attestations ESPRIT. Pas un chatbot. Les rapports longs restent 
 
 | Quand on dit | C’est |
 |---|---|
-| Compte | modèle `User`, et le second `model("user")` dans `model/user.model.js:109` |
+| Compte | modèle `User`. Premier `model("user")` à `model/user.model.js:109`. Export `mongoose.model("User")` à la ligne 111. |
 | Réclamation | `Attestation.type` égal à `Reclamation`. Pas un modèle. |
 | Demande de stage | `Attestation.type` égal à `Attestation de Stage` |
 | Garde | `auth.js` plus la signature dans `controller/user.controller.js:347` |
@@ -15,9 +15,11 @@ API Express d’attestations ESPRIT. Pas un chatbot. Les rapports longs restent 
 
 | Groupe | Fiche |
 |---|---|
-| compte | `objects/compte/compte.md` |
-| document | `objects/document/document.md` |
-| lettre | `objects/document/lettre.md` |
-| garde | `objects/garde/jeton.md` |
+| compte | [compte.md](objects/compte/compte.md) |
+| document | [document.md](objects/document/document.md) |
+| lettre | [lettre.md](objects/document/lettre.md) |
+| garde | [jeton.md](objects/garde/jeton.md) |
 
-Les verbes seront sous `processes/`. L’impact sera `effects/CONTEXT.md`. Tant que ces fichiers n’existent pas, ces deux chemins restent des backticks.
+Verbes : le dossier [processes/](processes/). Impact : [effects/CONTEXT.md](effects/CONTEXT.md).
+
+Absence de conversation et de Gemini : [absent.md](../docs/architecture/absent.md). Architecture lue : [current.md](../docs/architecture/current.md). Proposition : [target.md](../docs/architecture/target.md).

@@ -1,0 +1,40 @@
+---
+type: process
+status: verified
+consumes: [../objects/garde/jeton.md, ../objects/compte/compte.md, ../objects/document/document.md]
+produces: [../objects/compte/compte.md, ../objects/document/document.md]
+---
+
+# Compter et filtrer
+
+Les routes de `routers/admin.router.js` comptent ou filtrent. Lu le 2026-12-07 sur le commit `4c271d9`. HTTP non rejoué.
+
+## Input → Movement → Output
+
+Entrée : un jeton admin, et pour les filtres la query string. Mouvement : `countDocuments` ou `find`. Sortie : un nombre ou une liste JSON.
+
+## Why this shape
+
+`filterUsers` passe `req.query` à `find` (`controller/admin.controller.js:76`). Le finding est [SEC-04](../../docs/audit/technical-debt.md). Ne pas coller le paragraphe du finding.
+
+## Steps
+
+1. Compteurs : `routers/admin.router.js:6-11`.
+2. Activités : `routers/admin.router.js:12`.
+3. Filtres : `routers/admin.router.js:13-14`.
+
+## If you change this
+
+- **Hits:** `controller/admin.controller.js`
+- **Does not hit:** `generatePDF`
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| client HTTP | appelle `GET /admin/...` |
+
+## See
+
+- Objects: [Compte](../objects/compte/compte.md), [Document](../objects/document/document.md)
+- Source: `controller/admin.controller.js`
