@@ -166,7 +166,7 @@ exports.register = async (req, res) => {
         "Inscription réussie. Veuillez vérifier votre e-mail pour valider votre compte.",
     });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: "Erreur lors de l'inscription." });
   }
 };
 
@@ -263,7 +263,7 @@ exports.verifyEmail = async (req, res) => {
       <html>
       <body style="font-family: Arial, sans-serif; text-align: center; padding-top: 20px;">
         <h1>Erreur technique</h1>
-        <p>${error.message}</p>
+        <p>La vérification n'a pas abouti.</p>
       </body>
       </html>
     `);
@@ -317,7 +317,6 @@ exports.addAdmin = async (req, res) => {
       .status(400)
       .json({
         message: "Erreur lors de la création de l'administrateur.",
-        error: error.message,
       });
   }
 };
@@ -357,7 +356,6 @@ exports.banUser = async (req, res) => {
       .status(400)
       .json({
         message: "Erreur lors du bannissement de l'utilisateur.",
-        error: error.message,
       });
   }
 };
@@ -366,7 +364,9 @@ exports.banUser = async (req, res) => {
 exports.getAll = (req, res) => {
   UserModel.find()
     .then((users) => res.status(200).json(users.map(publicAccount)))
-    .catch((err) => res.status(400).json(err));
+    .catch(() =>
+      res.status(400).json({ message: "Erreur lors de la récupération des comptes" })
+    );
 };
 
 // Fonction de login
@@ -400,7 +400,7 @@ exports.login = async (req, res) => {
     await user.save();
     res.status(200).json({ token, user: publicAccount(user) });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: "Erreur lors de la connexion." });
   }
 };
 
@@ -409,11 +409,7 @@ exports.getProfile = async (req, res) => {
   try {
     // Récupérer l'ID de l'utilisateur à partir du token JWT
     const userId = req.user.id;
-    console.log("User ID from token:", userId); // Log pour le débogage
-
-    // Récupérer l'utilisateur dans la base de données
     const user = await UserModel.findById(userId);
-    console.log("Found user:", user && user.id);
 
     if (!user) {
       return res.status(400).json({ message: "Utilisateur non trouvé" });
@@ -422,22 +418,18 @@ exports.getProfile = async (req, res) => {
     // Renvoyer les informations de l'utilisateur
     res.status(200).json({ user: publicAccount(user) });
   } catch (error) {
-    console.error("Error fetching profile:", error.message);
     res.status(400).json({
       message: "Erreur lors de la récupération du profil",
-      error: error.message,
     });
   }
 };
 
 // update user profile
 exports.updateProfile = async (req, res) => {
-  console.log("Update Profile: Start");
   try {
     const user = await UserModel.findById(req.user.id);
 
     if (!user) {
-      console.log("Update Profile: User not found");
       return res.status(400).json({ message: "User not found" });
     }
 
@@ -454,10 +446,8 @@ exports.updateProfile = async (req, res) => {
       user: publicAccount(updatedUser),
     });
   } catch (error) {
-    console.error("Update Profile: Error", error);
     res.status(400).json({
       message: "Error updating profile",
-      error: error.message,
     });
   }
 };
@@ -467,7 +457,6 @@ exports.updateProfile = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
   const { email } = req.body;
   try {
-    console.log("email", req.body);
     const user = await UserModel.findOne({ email: email });
     if (!user) {
       return res.status(400).json({ message: "Utilisateur non trouvé" });
@@ -530,7 +519,6 @@ exports.resetPassword = async (req, res) => {
 
     res.status(200).json({ message: "Mot de passe réinitialisé avec succès." });
   } catch (error) {
-    console.log(error);
     res
       .status(400)
       .json({ message: "Erreur lors de la réinitialisation du mot de passe." });

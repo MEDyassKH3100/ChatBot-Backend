@@ -56,10 +56,9 @@ exports.createAttestation = async (req, res) => {
     await attestation.save(); // Enregistrer l'attestation
     res.status(200).send(attestation); // Envoyer l'attestation créée en réponse
   } catch (error) {
-    console.error(error); // Pour vérifier si l'erreur persiste
     res
       .status(400)
-      .send({ message: "Erreur lors de la création de l'attestation", error });
+      .send({ message: "Erreur lors de la création de l'attestation" });
   }
 };
 
@@ -72,7 +71,6 @@ exports.getAllAttestations = async (req, res) => {
   } catch (error) {
     res.status(400).send({
       message: "Erreur lors de la récupération des attestations",
-      error,
     });
   }
 };
@@ -88,7 +86,6 @@ exports.getAttestationById = async (req, res) => {
   } catch (error) {
     res.status(400).send({
       message: "Erreur lors de la récupération de l'attestation",
-      error,
     });
   }
 };
@@ -120,7 +117,6 @@ exports.updateAttestation = async (req, res) => {
   } catch (error) {
     res.status(400).send({
       message: "Erreur lors de la mise à jour de l'attestation",
-      error,
     });
   }
 };
@@ -140,7 +136,6 @@ exports.deleteAttestation = async (req, res) => {
   } catch (error) {
     res.status(400).send({
       message: "Erreur lors de la suppression de l'attestation",
-      error,
     });
   }
 };
@@ -148,12 +143,9 @@ exports.deleteAttestation = async (req, res) => {
 exports.generatePDF = async (req, res) => {
   try {
     const attestationId = req.params.id;
-    console.log("Generating PDF for Attestation ID:", attestationId);
-
     const attestation = await Attestation.findById(attestationId);
 
     if (!attestation) {
-      console.log("Attestation not found");
       return res.status(400).send({ message: "Attestation non trouvée" });
     }
 
@@ -177,11 +169,9 @@ exports.generatePDF = async (req, res) => {
 
     // Ajouter une gestion des erreurs pour le WriteStream
     const writeStream = fs.createWriteStream(filePath);
-    writeStream.on("error", (err) => {
-      console.error("Erreur lors de l'écriture du fichier:", err);
+    writeStream.on("error", () => {
       return res.status(400).send({
         message: "Erreur lors de l'écriture du fichier PDF",
-        error: err,
       });
     });
 
@@ -205,10 +195,9 @@ exports.generatePDF = async (req, res) => {
       res.send({url: fileUrl});
   });
   } catch (error) {
-    console.error("Erreur lors de la génération du PDF:", error);
     res
       .status(400)
-      .send({ message: "Erreur lors de la génération du PDF", error });
+      .send({ message: "Erreur lors de la génération du PDF" });
   }
 };
 
@@ -223,17 +212,12 @@ exports.generateStageRequestPDF = async (req, res) => {
       });
     }
 
-    console.log("ID utilisateur dans la requête :", req.user.id); // Assurez-vous que vous utilisez 'id' ici
-    const user = await User.findById(req.user.id); // Assurez-vous d'utiliser 'id' ici
+    const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(400).json({
         message: "Utilisateur non trouvé.",
       });
     }
-    // Ajoutez un log pour vérifier si l'utilisateur est trouvé
-    console.log("Utilisateur trouvé :", user);
-
-    // Charger le template PDF
     try {
       const templatePath = path.join(__dirname, "../templates/attestation.pdf");
       const existingPdfBytes = fs.readFileSync(templatePath);
@@ -396,17 +380,13 @@ exports.generateStageRequestPDF = async (req, res) => {
       // Envoyer le fichier PDF généré en réponse
       res.download(outputPath);
     } catch (pdfError) {
-      console.error("Erreur lors de la génération du PDF:", pdfError);
       return res.status(400).json({
         message: "Erreur lors de la génération du PDF",
-        error: pdfError,
       });
     }
   } catch (error) {
-    console.error("Erreur lors de la requête:", error);
     res.status(400).send({
       message: "Erreur lors de la génération du PDF",
-      error,
     });
   }
 
@@ -419,7 +399,6 @@ exports.getUserPDFs = async (req, res) => {
     const attestations = await Attestation.find({ studentId: userId }).select('pdfPath type dateIssued');
     res.status(200).json(attestations);
   } catch (error) {
-    console.error("Erreur lors de la récupération des PDFs:", error);
-    res.status(400).send({ message: "Erreur lors de la récupération des PDFs", error });
+    res.status(400).send({ message: "Erreur lors de la récupération des PDFs" });
   }
 };

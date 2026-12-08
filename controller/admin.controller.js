@@ -8,7 +8,7 @@ exports.getTotalClient = async (req, res) => {
         const userCount = await User.countDocuments();
         res.json({ totalClients: userCount });
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'utilisateurs", error });
+        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'utilisateurs" });
     }
 };
 
@@ -18,7 +18,7 @@ exports.getTotalAdmins = async (req, res) => {
         const adminCount = await User.countDocuments({ role: 'admin' });
         res.json({ totalAdmins: adminCount });
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'administrateurs", error });
+        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'administrateurs" });
     }
 };
 // Fonction pour obtenir le nombre total d'administrateurs
@@ -27,7 +27,7 @@ exports.getTotalUsers = async (req, res) => {
         const userCount = await User.countDocuments({ role: 'user' });
         res.json({ totalUsers: userCount });
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'administrateurs", error });
+        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'administrateurs" });
     }
 };
 // Fonction pour obtenir le nombre total d'attestations
@@ -36,7 +36,7 @@ exports.getTotalAttestations = async (req, res) => {
         const attestationCount = await Attestation.countDocuments();
         res.json({ totalAttestations: attestationCount });
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'attestations", error });
+        res.status(400).send({ message: "Erreur lors de la récupération du nombre d'attestations" });
     }
 };
 
@@ -46,7 +46,7 @@ exports.getTotalReclamations = async (req, res) => {
         const reclamationCount = await Attestation.countDocuments({ type: 'Reclamation' });
         res.json({ totalReclamations: reclamationCount });
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors de la récupération du nombre de réclamations", error });
+        res.status(400).send({ message: "Erreur lors de la récupération du nombre de réclamations" });
     }
 };
 
@@ -56,7 +56,7 @@ exports.getTotalAttestationStage = async (req, res) => {
         const stageCount = await Attestation.countDocuments({ type: 'Attestation de Stage' });
         res.json({ totalAttestationsStage: stageCount });
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors de la récupération du nombre des Attestations du Stage", error });
+        res.status(400).send({ message: "Erreur lors de la récupération du nombre des Attestations du Stage" });
     }
 };
 
@@ -66,7 +66,7 @@ exports.getUserActivities = async (req, res) => {
         const activities = await User.find({}, {name: 1, activityLogs: 1})
         res.json(activities);
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors de la récupération des activités des utilisateurs", error });
+        res.status(400).send({ message: "Erreur lors de la récupération des activités des utilisateurs" });
     }
 };
 
@@ -107,7 +107,7 @@ exports.filterUsers = async (req, res) => {
         const users = await User.find(filters);
         res.json(users.map(publicAccount));
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors du filtrage des utilisateurs", error });
+        res.status(400).send({ message: "Erreur lors du filtrage des utilisateurs" });
     }
 };
 exports.filterAttestations = async (req, res) => {
@@ -119,7 +119,7 @@ exports.filterAttestations = async (req, res) => {
         const attestations = await Attestation.find(filters);
         res.json(attestations);
     } catch (error) {
-        res.status(400).send({ message: "Erreur lors du filtrage des utilisateurs", error });
+        res.status(400).send({ message: "Erreur lors du filtrage des utilisateurs" });
     }
 };
 
