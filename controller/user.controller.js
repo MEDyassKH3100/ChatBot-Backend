@@ -469,6 +469,14 @@ exports.resetPassword = async (req, res) => {
     if (typeof email !== "string" || email.length === 0) {
       return res.status(400).json({ message: "OTP invalide ou expiré" });
     }
+    if (
+      typeof otp !== "number" ||
+      !Number.isInteger(otp) ||
+      otp < 100000 ||
+      otp > 999999
+    ) {
+      return res.status(400).json({ message: "OTP invalide ou expiré" });
+    }
     const user = await UserModel.findOne({
       email,
       otp,

@@ -48,3 +48,17 @@ Aucun des 25 échecs n’est un faux échec d’environnement. Aucune assertion 
 - SEC-12, SEC-13, SEC-15, ARCH-01, ARCH-02, ARCH-03, API-02, API-03, QUAL-01, GAP-01, DEP-01. Pas de test dans cette suite. DEP-01 reste un lot de dépendances séparé.
 
 Le plan d’ordre est [remediation-plan.md](remediation-plan.md). Le suivi est [remediation-progress.md](remediation-progress.md).
+
+## SEC-16, le 9 décembre 2026
+
+Ce finding n’est pas dans les 25 échecs du 8 décembre. SEC-04 couvre les filtres d’admin. SEC-10 couvre l’OTP d’un autre compte. SEC-16 est l’opérateur dans le champ `otp` de `POST /user/resetpassword`.
+
+Cause : `resetPassword` passait `otp` tel quel à `findOne`. Un corps `{ "otp": { "$gt": 0 } }` correspondait à l’entier stocké. Le mot de passe changeait et l’OTP était effacé.
+
+Correctif : avant la requête, `otp` doit être un nombre entier de 100000 à 999999, l’intervalle de `crypto.randomInt(100000, 1000000)`. Pas de `Number()` ni de `parseInt()`. Sinon 400 `OTP invalide ou expiré`, sans écrire en base.
+
+Fichiers : `controller/user.controller.js`, `tests/security/input-validation/otp-operator.test.js`.
+
+Avant : le test SEC-16 échoue, sortie 1, réponse 200, hash changé. Après : le test passe, sortie 0, réponse 400. `npm test` : 70 verts, sortie 0. `npm run test:security` : 31 verts, API-01 reste rouge, sortie 1.
+
+Limite : `login` et `forgotPassword` passent encore `email` tel quel à `findOne`. Ce n’est pas SEC-16.

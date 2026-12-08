@@ -20,7 +20,7 @@ Entrée : un email, puis un OTP. Mouvement : `forgotPassword` (`user.controller.
 ## Steps
 
 1. `routers/user.router.js:26` et `:29` montent les deux routes sans `auth`.
-2. `resetPassword` cherche le compte par OTP.
+2. `resetPassword` refuse un `otp` qui n’est pas un entier de 100000 à 999999, puis cherche le compte par email et par cet entier. Finding SEC-16.
 
 ## If you change this
 

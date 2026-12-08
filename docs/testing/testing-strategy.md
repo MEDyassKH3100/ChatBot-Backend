@@ -167,6 +167,7 @@ Oracle = remédiation du backlog, pas le comportement actuel. Un échec est le r
 | SEC-08 | login d’un compte `isBanned: true` | refus. Le cas `isVerified` suit la décision humaine encore ouverte. |
 | SEC-09 | rôle changé en base après émission du jeton | l’ancien jeton est refusé sur une route admin |
 | SEC-10 | OTP d’un autre compte sur `POST /user/resetpassword` | refus |
+| SEC-16 | opérateur MongoDB dans `otp` sur `POST /user/resetpassword` | refus, hash inchangé, OTP encore stocké |
 | SEC-11 | `GET` d’un fichier sous le serveur statique, sans jeton | refus |
 | SEC-14 | jeton d’un algorithme non attendu | refusé par `jwt.verify` |
 | API-01 | attestation dont `year` est une chaîne | génération qui n’appelle pas `getFullYear` et dont l’URL n’utilise pas `port` |

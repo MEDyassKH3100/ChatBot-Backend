@@ -10,7 +10,7 @@ entity: model/user.model.js
 
 Un compte ESPRIT est le modèle `User`. Lu le 2026-12-08. Login non rejoué sur la base `owner`.
 
-Les réponses de `GET /user`, du login, du profil, de la mise à jour de profil et de l’ajout d’admin exposent `_id`, `nom`, `prenom`, `cin`, `identifiant`, `email`, `role`, `isBanned` et `isVerified`. Elles n’exposent pas `mdp`, `otp` ni `jwtToken`. Le login refuse `isBanned`. La réinitialisation cherche l’OTP avec l’email du compte. `isVerified` n’est pas un refus de login. Le profil n’accepte que `nom`, `prenom`, `email` et `mdp`. Un `mdp` accepté passe par `save`, donc par le hash. L’inscription publique force `role` à `user`.
+Les réponses de `GET /user`, du login, du profil, de la mise à jour de profil et de l’ajout d’admin exposent `_id`, `nom`, `prenom`, `cin`, `identifiant`, `email`, `role`, `isBanned` et `isVerified`. Elles n’exposent pas `mdp`, `otp` ni `jwtToken`. Le login refuse `isBanned`. La réinitialisation cherche l’OTP avec l’email du compte, et seulement si `otp` est un entier de 100000 à 999999. Un objet, une chaîne ou un opérateur reçoivent 400 sans modifier le compte. `isVerified` n’est pas un refus de login. Le profil n’accepte que `nom`, `prenom`, `email` et `mdp`. Un `mdp` accepté passe par `save`, donc par le hash. L’inscription publique force `role` à `user`.
 
 ## Why this shape
 
