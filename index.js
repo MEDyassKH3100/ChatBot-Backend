@@ -1,3 +1,14 @@
+if (require.main === module) {
+  const missing = ["JWT_SECRET", "MAIL_USER", "MAIL_PASS"].filter(
+    (name) => !process.env[name]
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variables: ${missing.join(", ")}`
+    );
+  }
+}
+
 const express = require("express");
 const db = require("./config/db");
 const UserModel = require("./model/user.model");

@@ -2,10 +2,11 @@
 const jwt = require('jsonwebtoken');
 
 function readJwtSecret() {
-    if (process.env.JWT_SECRET) {
-        return process.env.JWT_SECRET;
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error("JWT_SECRET is required");
     }
-    return 'your_jwt_secret';
+    return secret;
 }
 
 module.exports = (req, res, next) => {
@@ -18,7 +19,7 @@ module.exports = (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, readJwtSecret());
+        const decoded = jwt.verify(token, readJwtSecret(), { algorithms: ["HS256"] });
         req.user = decoded;
         next();
     } catch (ex) {

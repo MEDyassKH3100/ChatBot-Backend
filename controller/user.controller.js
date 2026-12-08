@@ -16,22 +16,25 @@ function createMailTransport() {
   if (process.env.NODE_ENV === "test") {
     return nodemailer.createTransport({ jsonTransport: true });
   }
+  const user = process.env.MAIL_USER;
+  const pass = process.env.MAIL_PASS;
+  if (!user || !pass) {
+    throw new Error("MAIL_USER and MAIL_PASS are required");
+  }
   return nodemailer.createTransport({
     service: "Gmail",
-    auth: {
-      user: "chatesprit3@gmail.com",
-      pass: "vdhu sqjt wuid vjkr",
-    },
+    auth: { user, pass },
   });
 }
 
 const transporter = createMailTransport();
 
 function readJwtSecret() {
-  if (process.env.JWT_SECRET) {
-    return process.env.JWT_SECRET;
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET is required");
   }
-  return "your_jwt_secret";
+  return secret;
 }
 
 // Sign up
@@ -363,6 +366,7 @@ exports.login = async (req, res) => {
       readJwtSecret(),
       {
         expiresIn: "1h",
+        algorithm: "HS256",
       }
     );
     user.jwtToken = token;

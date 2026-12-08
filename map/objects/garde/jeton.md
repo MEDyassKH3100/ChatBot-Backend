@@ -8,7 +8,7 @@ entity: auth.js
 
 # Jeton
 
-La garde est un JWT `{ id, role }` d’une heure. Ce n’est pas une collection. Lu le 2026-12-07 sur le commit `4c271d9`.
+La garde est un JWT `{ id, role }` d’une heure, algorithme HS256. Ce n’est pas une collection. Le secret vient de `JWT_SECRET`. Lu le 2026-12-08.
 
 ## Why this shape
 
@@ -16,8 +16,8 @@ Le rôle voyage dans le jeton. `adminauth.js` ne recharge pas le compte. Changer
 
 ## Shape
 
-- Signature : `controller/user.controller.js:347-352`. Ne pas recopier le second argument.
-- Vérification : `auth.js:14`. Réponse 400 : `auth.js:10` et `auth.js:18`.
+- Signature : `controller/user.controller.js:364-370`. Ne pas recopier le second argument.
+- Vérification : `auth.js:22`, limitée à HS256. Réponse 400 : `auth.js:18` et `auth.js:26`.
 - Rôle : `adminauth.js:3`. Le 400 est à la ligne 4.
 
 ## Connected to

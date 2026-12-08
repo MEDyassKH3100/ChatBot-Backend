@@ -1,6 +1,6 @@
 # Environnement de test
 
-Phase 4.1, le 7 décembre 2026, sur `test/backend-testing-infrastructure`. La décision reste [testing-strategy.md](testing-strategy.md). La checklist est [2026-12-07-testing-environment.md](../superpowers/plans/2026-12-07-testing-environment.md). Les unitaires sont dans [unit-test-report.md](unit-test-report.md). L’API est dans [integration-test-report.md](integration-test-report.md). Les régressions de sécurité sont dans [security-regression-report.md](security-regression-report.md). La couverture est dans [coverage-report.md](coverage-report.md). La revue est dans [phase-4-final-review.md](phase-4-final-review.md). La phase 5 n’est pas commencée.
+Phase 4.1, le 7 décembre 2026, sur `test/backend-testing-infrastructure`. La décision reste [testing-strategy.md](testing-strategy.md). La checklist est [2026-12-07-testing-environment.md](../superpowers/plans/2026-12-07-testing-environment.md). Les unitaires sont dans [unit-test-report.md](unit-test-report.md). L’API est dans [integration-test-report.md](integration-test-report.md). Les régressions de sécurité sont dans [security-regression-report.md](security-regression-report.md). La couverture est dans [coverage-report.md](coverage-report.md). La revue est dans [phase-4-final-review.md](phase-4-final-review.md). La phase 5.1 retire les secrets du source. La phase 5.2 n’est pas commencée.
 
 ## Versions
 
@@ -21,9 +21,9 @@ Chai, Jest, Vitest et Sinon ne sont pas installés. c8 `12.0.0` est une devDepen
 ## Démarrage
 
 - `config/db.js` n’appelle `mongoose.connect` que si `NODE_ENV` n’est pas `test`. Hors test, l’URI reste `mongodb://localhost:27017/owner`.
-- `index.js` appelle `app.listen` seulement quand le fichier est le point d’entrée, et exporte `app` (`index.js:28-34`).
-- `auth.js` et `controller/user.controller.js` lisent `JWT_SECRET` quand la variable est posée. Sans elle, le littéral déjà présent reste le repli. Ce n’est pas le correctif SEC-02.
-- En `NODE_ENV=test`, le transport mail est `jsonTransport`. Le transport Gmail reste celui de `npm run dev`. Le mot de passe n’est pas recopié ici.
+- `index.js` appelle `app.listen` seulement quand le fichier est le point d’entrée, et exporte `app` (`index.js:39-43`). Quand ce fichier est le point d’entrée, il exige `JWT_SECRET`, `MAIL_USER` et `MAIL_PASS` avant `config/db.js`.
+- `auth.js` et `controller/user.controller.js` exigent `JWT_SECRET`. Sans elle, `readJwtSecret` lève. `jwt.verify` nomme `algorithms: ["HS256"]`.
+- En `NODE_ENV=test`, le transport mail est `jsonTransport`. Hors test, le transport Gmail lit `MAIL_USER` et `MAIL_PASS`. Le mot de passe n’est pas recopié ici.
 
 `tests/setup/env.js` pose `NODE_ENV=test` et `JWT_SECRET=test-only-jwt-secret` avant tout chargement de modèle. Ce secret n’est pas celui du fichier source.
 

@@ -79,8 +79,8 @@ Appliqué. Le détail d’exécution est dans [test-environment.md](test-environ
 - `config/db.js` ne connecte pas quand `NODE_ENV` vaut `test`. Hors test, le comportement actuel reste : connexion à `mongodb://localhost:27017/owner`.
 - Le setup de test refuse de continuer si l’URI choisie vise la base `owner`, y compris `localhost:27017/owner`.
 - `index.js` appelle `app.listen` seulement quand le fichier est le point d’entrée (`require.main === module`), et exporte `app`.
-- `auth.js` et la signature dans `controller/user.controller.js` lisent `process.env.JWT_SECRET` quand cette variable est posée. Sans elle, le littéral actuel reste en place, donc `npm run dev` ne change pas. Le setup de test pose un secret qui n’existe que dans ce setup. Ce n’est pas le correctif SEC-02 : le littéral de repli reste, et le test de sécurité qui exige sa disparition continue d’échouer.
-- Les routes qui envoient un mail (`register`, `forgotpassword`, `verifyemail`) ne sont pas appelées tant que le transport de production est le seul transport. La phase 4.1 peut ajouter, uniquement si `NODE_ENV` vaut `test`, un transport qui n’ouvre pas de connexion sortante. Le transport Gmail reste celui de `npm run dev`. Aucun mot de passe n’est recopié dans les tests ni dans ce document.
+- `auth.js` et la signature dans `controller/user.controller.js` exigent `JWT_SECRET`. Sans cette variable, `readJwtSecret` lève, et `npm run dev` s’arrête avant la connexion Mongo. Le setup de test pose un secret qui n’existe que dans ce setup. `jwt.verify` n’accepte que HS256.
+- Les routes qui envoient un mail (`register`, `forgotpassword`, `verifyemail`) lisent `MAIL_USER` et `MAIL_PASS` hors test. Quand `NODE_ENV` vaut `test`, le transport est `jsonTransport` et n’ouvre pas de connexion sortante. Aucun mot de passe n’est recopié dans les tests ni dans ce document.
 
 ## 5. Dossiers proposés
 
@@ -205,7 +205,7 @@ Fichiers hors mesure le jour venu : `tests/`, `node_modules/`, `public/`, `templ
 
 ## 10. Plan 4.1 à 4.5
 
-La phase 4 est faite. La phase 5 n’est pas commencée.
+La phase 4 est faite. La phase 5.1 retire les secrets du source. La phase 5.2 n’est pas commencée.
 
 1. **4.1 — Environnement.** Fait. Voir [test-environment.md](test-environment.md).
 2. **4.2 — Unitaires.** Fait. Voir [unit-test-report.md](unit-test-report.md). La suite `test:unit` passe.
@@ -228,4 +228,4 @@ test:coverage:security  c8, texte et HTML, suite sécurité
 
 `NODE_ENV=test` est posé dans `tests/setup/env.js`. Le 7 décembre 2026, après la revue : `npm test` 70 tests, sortie 0 ; `npm run test:security` 1 test passé, 25 en échec, sortie 25. Le détail de sécurité est [security-regression-report.md](security-regression-report.md). La revue est [phase-4-final-review.md](phase-4-final-review.md).
 
-La phase 4.5 est faite. La phase 5 n’est pas commencée.
+La phase 4.5 est faite. La phase 5.1 est faite pour SEC-01, SEC-02 et SEC-14. La phase 5.2 n’est pas commencée.
