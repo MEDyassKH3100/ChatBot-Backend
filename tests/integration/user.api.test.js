@@ -37,8 +37,8 @@ describe("user API", function () {
   });
 
   it("lists stored accounts on GET /user", async function () {
-    const { user } = await createAccount();
-    const response = await request(app()).get("/user");
+    const { user, token } = await createAccount();
+    const response = await request(app()).get("/user").set(bearer(token));
     assert.equal(response.status, 200);
     assert.equal(Array.isArray(response.body), true);
     assert.ok(response.body.some((row) => row.email === user.email));

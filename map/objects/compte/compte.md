@@ -8,7 +8,9 @@ entity: model/user.model.js
 
 # Compte
 
-Un compte ESPRIT est le modèle `User`. Lu le 2026-12-07 sur le commit `4c271d9`. Login non rejoué.
+Un compte ESPRIT est le modèle `User`. Lu le 2026-12-08. Login non rejoué sur la base `owner`.
+
+Les réponses de `GET /user`, du login, du profil, de la mise à jour de profil et de l’ajout d’admin exposent `_id`, `nom`, `prenom`, `cin`, `identifiant`, `email`, `role`, `isBanned` et `isVerified`. Elles n’exposent pas `mdp`, `otp` ni `jwtToken`. Le login refuse `isBanned`. La réinitialisation cherche l’OTP avec l’email du compte. `isVerified` n’est pas un refus de login.
 
 ## Why this shape
 

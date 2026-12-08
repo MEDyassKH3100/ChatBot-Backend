@@ -37,14 +37,14 @@ La connexion utilisée par cette suite est `esprit-test` (`uses the temporary da
 | `GET /user/profile` | 200, email du jeton, `mdp` absent de cette réponse | `returns the profile of the token account without the password hash` |
 | `GET /user/profile` | 400, `Utilisateur non trouvé` | `answers 400 when the profile token does not match an account` |
 | `PUT /user/profile` | 200, `prenom` stocké | `updates the prenom of the token account` |
-| `GET /user` | 200, tableau qui contient le compte créé | `lists stored accounts on GET /user` |
+| `GET /user` | 200 avec jeton, tableau qui contient le compte créé et aucun `mdp` | `lists stored accounts on GET /user` |
 | `POST /user/admin` | 400 si le jeton a le rôle `user` | `refuses addAdmin when the token role is user` |
 | `POST /user/admin` | 200, le nouveau compte a le rôle `admin` | `creates an admin when the token role is admin` |
 | `PUT /user/ban/:userId` | 400 si le jeton a le rôle `user` | `refuses ban when the token role is user` |
 | `PUT /user/ban/:userId` | 200, `isBanned` vrai | `bans an account when the token role is admin` |
 | `PUT /user/ban/:userId` | 400, `Utilisateur non trouvé.` | `answers 400 when the ban target does not exist` |
 
-`GET /user` répond 200 sans jeton. Ce constat décrit le code actuel. L’attente d’un 401 est dans [security-regression-report.md](security-regression-report.md).
+`GET /user` sans jeton répond 401. Avec un jeton, la liste garde `nom`, `prenom`, `email` et `role`, et n’envoie ni `mdp`, ni `otp`, ni `jwtToken`.
 
 ## Attestations
 

@@ -1,9 +1,9 @@
 # Suivi de correction
 
-Phase 5.0, le 8 décembre 2026. Le lot 5.1 est fait. Le plan est [remediation-plan.md](remediation-plan.md). Le diagnostic est [security-test-triage.md](security-test-triage.md).
+Phase 5.0, le 8 décembre 2026. Les lots 5.1 et 5.2 sont faits. Le plan est [remediation-plan.md](remediation-plan.md). Le diagnostic est [security-test-triage.md](security-test-triage.md).
 
 - [x] 5.1 — SEC-01, SEC-02, SEC-14. La révocation du mot de passe mail chez le fournisseur reste une action humaine, hors dépôt.
-- [ ] 5.2 — SEC-03, SEC-05, SEC-08, SEC-10
+- [x] 5.2 — SEC-03, SEC-05, SEC-08, SEC-10
 - [ ] 5.3 — SEC-04, SEC-06, assignation SEC-07
 - [ ] 5.4 — propriété SEC-07, SEC-09, SEC-11
 - [ ] 5.4b — API-01
@@ -12,4 +12,4 @@ Phase 5.0, le 8 décembre 2026. Le lot 5.1 est fait. Le plan est [remediation-pl
 - [ ] 5.7 — SEC-12, ARCH-01, ARCH-02
 - [ ] 5.8 — validation finale
 
-La phase 5.1 est faite dans le code. La phase 5.2 n’est pas commencée.
+La phase 5.2 est faite dans le code. La phase 5.3 n’est pas commencée.

@@ -134,6 +134,7 @@ describe("authentication API", function () {
       otpExpire: new Date(Date.now() + 10 * 60 * 1000),
     });
     const response = await request(app()).post("/user/resetpassword").send({
+      email: user.email,
       otp: 424242,
       mdp: "Next-only-2!",
     });

@@ -2,10 +2,21 @@ const router = require("express").Router();
 const UserController = require("../controller/user.controller");
 const auth = require("../auth");
 
+function requireAccountList(req, res, next) {
+  const header = req.headers.authorization;
+  const token = header && header.split(" ")[1];
+  if (!token) {
+    return res
+      .status(401)
+      .json({ message: "Accès refusé. Aucun token fourni." });
+  }
+  return auth(req, res, next);
+}
+
 router
   .route("/")
   .post(UserController.register) // Sign UP
-  .get(UserController.getAll); // afficher les users
+  .get(requireAccountList, UserController.getAll); // afficher les users
 
 // Route pour ajouter un administrateur (seulement accessible aux admins)
 router.post("/admin", auth, UserController.addAdmin);

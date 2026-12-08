@@ -9,7 +9,21 @@ const crypto = require("crypto");
 
 // Fonction pour générer un OTP aléatoire
 function generateOTP() {
-  return Math.floor(100000 + Math.random() * 900000); // Génère un OTP à 6 chiffres
+  return crypto.randomInt(100000, 1000000);
+}
+
+function publicAccount(user) {
+  return {
+    _id: user.id,
+    nom: user.nom,
+    prenom: user.prenom,
+    cin: user.cin,
+    identifiant: user.identifiant,
+    email: user.email,
+    role: user.role,
+    isBanned: user.isBanned,
+    isVerified: user.isVerified,
+  };
 }
 
 function createMailTransport() {
@@ -289,7 +303,7 @@ exports.addAdmin = async (req, res) => {
 
     res
       .status(200)
-      .json({ message: "Administrateur ajouté avec succès.", user: newUser });
+      .json({ message: "Administrateur ajouté avec succès.", user: publicAccount(newUser) });
   } catch (error) {
     res
       .status(400)
@@ -342,7 +356,7 @@ exports.banUser = async (req, res) => {
 // afficher tous les users
 exports.getAll = (req, res) => {
   UserModel.find()
-    .then((users) => res.status(200).json(users))
+    .then((users) => res.status(200).json(users.map(publicAccount)))
     .catch((err) => res.status(400).json(err));
 };
 
@@ -361,6 +375,10 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Mot de passe incorrect" });
     }
 
+    if (user.isBanned) {
+      return res.status(403).json({ message: "Compte banni" });
+    }
+
     const token = jwt.sign(
       { id: user.id, role: user.role },
       readJwtSecret(),
@@ -371,8 +389,7 @@ exports.login = async (req, res) => {
     );
     user.jwtToken = token;
     await user.save();
-    console.log("Jeton généré lors de la connexion :", token); // Log du token généré
-    res.status(200).json({ token, user });
+    res.status(200).json({ token, user: publicAccount(user) });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -386,15 +403,15 @@ exports.getProfile = async (req, res) => {
     console.log("User ID from token:", userId); // Log pour le débogage
 
     // Récupérer l'utilisateur dans la base de données
-    const user = await UserModel.findById(userId).select("-mdp"); // Exclure le mot de passe
-    console.log("Found user:", user); // Log pour le débogage
+    const user = await UserModel.findById(userId);
+    console.log("Found user:", user && user.id);
 
     if (!user) {
       return res.status(400).json({ message: "Utilisateur non trouvé" });
     }
 
     // Renvoyer les informations de l'utilisateur
-    res.status(200).json({ user });
+    res.status(200).json({ user: publicAccount(user) });
   } catch (error) {
     console.error("Error fetching profile:", error.message);
     res.status(400).json({
@@ -426,10 +443,9 @@ exports.updateProfile = async (req, res) => {
       return res.status(400).json({ message: "User not found" });
     }
 
-    console.log("Update Profile: Success", updatedUser);
     res.status(200).json({
       message: "Profile successfully updated",
-      user: updatedUser,
+      user: publicAccount(updatedUser),
     });
   } catch (error) {
     console.error("Update Profile: Error", error);
@@ -452,7 +468,7 @@ exports.forgotPassword = async (req, res) => {
     }
 
     // Générer l'OTP
-    const otp = Math.floor(100000 + Math.random() * 900000); // Générer un OTP à 6 chiffres
+    const otp = generateOTP();
 
     // Enregistrer l'OTP dans l'utilisateur avec une date d'expiration
     user.otp = otp;
@@ -482,13 +498,16 @@ exports.forgotPassword = async (req, res) => {
 
 // Route pour vérifier l'OTP et réinitialiser le mot de passe
 exports.resetPassword = async (req, res) => {
-  const { otp, mdp } = req.body;
+  const { otp, mdp, email } = req.body;
 
   try {
-    // Rechercher l'utilisateur en fonction de l'OTP et vérifier l'expiration
+    if (typeof email !== "string" || email.length === 0) {
+      return res.status(400).json({ message: "OTP invalide ou expiré" });
+    }
     const user = await UserModel.findOne({
+      email,
       otp,
-      otpExpire: { $gt: Date.now() }, // Assurer que l'OTP n'est pas expiré
+      otpExpire: { $gt: Date.now() },
     });
 
     if (!user) {
