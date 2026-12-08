@@ -12,13 +12,27 @@ function generateOTP() {
   return Math.floor(100000 + Math.random() * 900000); // Génère un OTP à 6 chiffres
 }
 
-const transporter = nodemailer.createTransport({
-  service: "Gmail",
-  auth: {
-    user: "chatesprit3@gmail.com",
-    pass: "vdhu sqjt wuid vjkr",
-  },
-});
+function createMailTransport() {
+  if (process.env.NODE_ENV === "test") {
+    return nodemailer.createTransport({ jsonTransport: true });
+  }
+  return nodemailer.createTransport({
+    service: "Gmail",
+    auth: {
+      user: "chatesprit3@gmail.com",
+      pass: "vdhu sqjt wuid vjkr",
+    },
+  });
+}
+
+const transporter = createMailTransport();
+
+function readJwtSecret() {
+  if (process.env.JWT_SECRET) {
+    return process.env.JWT_SECRET;
+  }
+  return "your_jwt_secret";
+}
 
 // Sign up
 exports.register = async (req, res) => {
@@ -346,7 +360,7 @@ exports.login = async (req, res) => {
 
     const token = jwt.sign(
       { id: user.id, role: user.role },
-      "your_jwt_secret",
+      readJwtSecret(),
       {
         expiresIn: "1h",
       }

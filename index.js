@@ -25,6 +25,10 @@ app.use(morgan("dev"));
 app.use("/user", userRouter);
 app.use("/attestation", attestationRouter);
 app.use("/admin", adminRouter);
-app.listen(port, () => {
-  console.log(`Server Listening on port http://localhost:${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Server Listening on port http://localhost:${port}`);
+  });
+}
+
+module.exports = app;

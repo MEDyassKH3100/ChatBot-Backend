@@ -32,6 +32,7 @@ Express API for ESPRIT accounts and attestation documents. The server is the rep
 | change a document or a PDF | `model/attestation.model.js` | `controller/attestation.controller.js` |
 | change an admin count | `controller/admin.controller.js` | the route in `routers/admin.router.js` |
 | change who may call a route | the router that mounts it | `auth.js` or `adminauth.js` only when the check itself changes |
+| change the test harness | [docs/testing/test-environment.md](docs/testing/test-environment.md) | `tests/` |
 
 ## The one rule
 

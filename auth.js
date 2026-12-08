@@ -1,6 +1,13 @@
 // auth.js
 const jwt = require('jsonwebtoken');
 
+function readJwtSecret() {
+    if (process.env.JWT_SECRET) {
+        return process.env.JWT_SECRET;
+    }
+    return 'your_jwt_secret';
+}
+
 module.exports = (req, res, next) => {
     // Extraction du token de l'en-tête Authorization
     const authHeader = req.headers.authorization;
@@ -11,7 +18,7 @@ module.exports = (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, 'your_jwt_secret');
+        const decoded = jwt.verify(token, readJwtSecret());
         req.user = decoded;
         next();
     } catch (ex) {

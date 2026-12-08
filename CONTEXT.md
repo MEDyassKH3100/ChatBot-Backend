@@ -71,7 +71,7 @@ Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The st
 
 ## Server
 
-[index.js](index.js) listens on port `3000`, serves `public/`, and mounts `/user`, `/attestation`, and `/admin` (`index.js:14-29`). Requiring [db.js](config/db.js) connects to `mongodb://localhost:27017/owner`.
+[index.js](index.js) listens on port `3000` only when it is the process entry point (`index.js:28-32`), serves `public/`, and mounts `/user`, `/attestation`, and `/admin`. Requiring [db.js](config/db.js) connects to `mongodb://localhost:27017/owner` when `NODE_ENV` is not `test` (`config/db.js:3-12`). Tests use a temporary database named `esprit-test`. See [test-environment.md](docs/testing/test-environment.md).
 
 `npm run dev` is `nodemon index.js`. `package.json` has no `start` script.
 
