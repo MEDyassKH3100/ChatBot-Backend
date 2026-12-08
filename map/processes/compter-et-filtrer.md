@@ -15,7 +15,7 @@ Entrée : un jeton admin, et pour les filtres la query string. Mouvement : `coun
 
 ## Why this shape
 
-`filterUsers` passe `req.query` à `find` (`controller/admin.controller.js:76`). Le finding est [SEC-04](../../docs/audit/technical-debt.md). Ne pas coller le paragraphe du finding.
+`filterUsers` ne garde que le scalaire `role`. `filterAttestations` ne garde que le scalaire `type`. Une query qui contient un opérateur répond 400. Le finding [SEC-04](../../docs/audit/technical-debt.md) est corrigé dans le code. Ne pas coller le paragraphe du finding.
 
 ## Steps
 

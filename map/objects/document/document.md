@@ -12,7 +12,7 @@ Un document stocké est une `Attestation`. Lu le 2026-12-07 sur le commit `4c271
 
 ## Why this shape
 
-Le statut et le type sont des chaînes que les compteurs admin comparent telles quelles. Réclamation et demande de stage ne sont pas des modèles. Champs : [database-audit.md](../../../docs/audit/database-audit.md).
+Le statut et le type sont des chaînes que les compteurs admin comparent telles quelles. Réclamation et demande de stage ne sont pas des modèles. La mise à jour ignore `status`, `studentId` et `pdfPath`. Champs : [database-audit.md](../../../docs/audit/database-audit.md).
 
 ## Shape
 

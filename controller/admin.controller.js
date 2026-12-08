@@ -70,21 +70,54 @@ exports.getUserActivities = async (req, res) => {
     }
 };
 
+function scalarFilter(query, allowedKeys) {
+    const filters = {};
+    for (const [key, value] of Object.entries(query || {})) {
+        if (key.includes("$") || typeof value !== "string") {
+            return null;
+        }
+        if (allowedKeys.includes(key)) {
+            filters[key] = value;
+        }
+    }
+    return filters;
+}
+
+function publicAccount(user) {
+    return {
+        _id: user.id,
+        nom: user.nom,
+        prenom: user.prenom,
+        cin: user.cin,
+        identifiant: user.identifiant,
+        email: user.email,
+        role: user.role,
+        isBanned: user.isBanned,
+        isVerified: user.isVerified,
+    };
+}
+
 // Fonctions pour la gestion de filtrage et de recherche (simplifiée)
 exports.filterUsers = async (req, res) => {
     try {
-        const filters = req.query; // Prend les filtres depuis les paramètres de la requête
+        const filters = scalarFilter(req.query, ["role"]);
+        if (!filters) {
+            return res.status(400).send({ message: "Filtre non autorisé" });
+        }
         const users = await User.find(filters);
-        res.json(users);
+        res.json(users.map(publicAccount));
     } catch (error) {
         res.status(400).send({ message: "Erreur lors du filtrage des utilisateurs", error });
     }
 };
 exports.filterAttestations = async (req, res) => {
     try {
-        const filters = req.query; // Prend les filtres depuis les paramètres de la requête
-        const Attestations = await Attestation.find(filters);
-        res.json(Attestations);
+        const filters = scalarFilter(req.query, ["type"]);
+        if (!filters) {
+            return res.status(400).send({ message: "Filtre non autorisé" });
+        }
+        const attestations = await Attestation.find(filters);
+        res.json(attestations);
     } catch (error) {
         res.status(400).send({ message: "Erreur lors du filtrage des utilisateurs", error });
     }

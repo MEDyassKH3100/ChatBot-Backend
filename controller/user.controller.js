@@ -54,7 +54,7 @@ function readJwtSecret() {
 // Sign up
 exports.register = async (req, res) => {
   try {
-    const { email } = req.body;
+    const { nom, prenom, cin, identifiant, email, mdp } = req.body;
 
     // Vérifier si l'utilisateur existe déjà
     const existingUser = await UserModel.findOne({ email });
@@ -62,8 +62,15 @@ exports.register = async (req, res) => {
       return res.status(400).json({ message: "L'utilisateur existe déjà" });
     }
 
-    // Créer un nouvel utilisateur
-    const newUser = new UserModel(req.body);
+    const newUser = new UserModel({
+      nom,
+      prenom,
+      cin,
+      identifiant,
+      email,
+      mdp,
+      role: "user",
+    });
 
     // Générer un token de vérification unique et définir la date d'expiration
     const verificationToken = crypto.randomBytes(32).toString("hex");
@@ -425,23 +432,20 @@ exports.getProfile = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   console.log("Update Profile: Start");
   try {
-    const updates = req.body;
+    const user = await UserModel.findById(req.user.id);
 
-    // Ignore le mot de passe si non fourni
-    if (!updates.mdp) {
-      delete updates.mdp;
-    }
-
-    const updatedUser = await UserModel.findByIdAndUpdate(
-      req.user.id,
-      updates,
-      { new: true, runValidators: true }
-    );
-
-    if (!updatedUser) {
+    if (!user) {
       console.log("Update Profile: User not found");
       return res.status(400).json({ message: "User not found" });
     }
+
+    for (const key of ["nom", "prenom", "email", "mdp"]) {
+      if (typeof req.body[key] === "string" && req.body[key].length > 0) {
+        user[key] = req.body[key];
+      }
+    }
+
+    const updatedUser = await user.save();
 
     res.status(200).json({
       message: "Profile successfully updated",

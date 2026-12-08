@@ -61,9 +61,17 @@ exports.getAttestationById = async (req, res) => {
 
 exports.updateAttestation = async (req, res) => {
   try {
+    const allowed = ["type", "fullName", "course", "year", "additionalDetails", "dateIssued", "issuedBy"];
+    const updates = {};
+    for (const key of allowed) {
+      const value = req.body[key];
+      if (typeof value === "string" || typeof value === "number") {
+        updates[key] = value;
+      }
+    }
     const attestation = await Attestation.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updates,
       { new: true, runValidators: true }
     );
     if (!attestation) {

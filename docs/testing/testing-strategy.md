@@ -205,7 +205,7 @@ Fichiers hors mesure le jour venu : `tests/`, `node_modules/`, `public/`, `templ
 
 ## 10. Plan 4.1 à 4.5
 
-La phase 4 est faite. La phase 5.2 protège les réponses de compte. La phase 5.3 n’est pas commencée.
+La phase 4 est faite. La phase 5.3 borne les filtres et les mises à jour. La phase 5.4 n’est pas commencée.
 
 1. **4.1 — Environnement.** Fait. Voir [test-environment.md](test-environment.md).
 2. **4.2 — Unitaires.** Fait. Voir [unit-test-report.md](unit-test-report.md). La suite `test:unit` passe.
@@ -228,4 +228,4 @@ test:coverage:security  c8, texte et HTML, suite sécurité
 
 `NODE_ENV=test` est posé dans `tests/setup/env.js`. Le 7 décembre 2026, après la revue : `npm test` 70 tests, sortie 0 ; `npm run test:security` 1 test passé, 25 en échec, sortie 25. Le détail de sécurité est [security-regression-report.md](security-regression-report.md). La revue est [phase-4-final-review.md](phase-4-final-review.md).
 
-La phase 4.5 est faite. Les phases 5.1 et 5.2 sont faites. La phase 5.3 n’est pas commencée.
+La phase 4.5 est faite. Les phases 5.1, 5.2 et 5.3 sont faites. La phase 5.4 n’est pas commencée.
