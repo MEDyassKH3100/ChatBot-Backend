@@ -111,7 +111,7 @@ tests/
     access-control/
 ```
 
-`attestations.fixture.js` couvre les types `Reclamation` et `Attestation de Stage`. Il n’y a pas de fixture Document séparée. Pas de dossier Gemini. Les rapports de couverture restent hors Git le jour où un `.gitignore` existera (SEC-12). Cette phase ne crée pas ce fichier.
+`attestations.fixture.js` couvre les types `Reclamation` et `Attestation de Stage`. Il n’y a pas de fixture Document séparée. Pas de dossier Gemini. Les rapports de couverture restent hors Git. `.gitignore` ignore `coverage/`.
 
 ## 6. Matrice de scénarios
 
@@ -205,7 +205,7 @@ Fichiers hors mesure le jour venu : `tests/`, `node_modules/`, `public/`, `templ
 
 ## 10. Plan 4.1 à 4.5
 
-La phase 4 est faite. La phase 5.7 sort `node_modules` du dépôt et retire les paquets jamais appelés. Node.js reste 22.17.0. La phase 5.4b n’est pas commencée.
+La phase 4 est faite. La phase 5.8 valide les suites, la couverture et l’audit. Node.js reste 22.17.0. La phase 5.4b n’est pas commencée.
 
 1. **4.1 — Environnement.** Fait. Voir [test-environment.md](test-environment.md).
 2. **4.2 — Unitaires.** Fait. Voir [unit-test-report.md](unit-test-report.md). La suite `test:unit` passe.
@@ -228,4 +228,4 @@ test:coverage:security  c8, texte et HTML, suite sécurité
 
 `NODE_ENV=test` est posé dans `tests/setup/env.js`. Le 7 décembre 2026, après la revue : `npm test` 70 tests, sortie 0 ; `npm run test:security` 1 test passé, 25 en échec, sortie 25. Le détail de sécurité est [security-regression-report.md](security-regression-report.md). La revue est [phase-4-final-review.md](phase-4-final-review.md).
 
-La phase 4.5 est faite. Les phases 5.1 à 5.7 sont faites. La phase 5.4b n’est pas commencée. Node.js reste 22.17.0.
+La phase 4.5 est faite. Les phases 5.1 à 5.8 sont faites. La phase 5.4b n’est pas commencée. Node.js reste 22.17.0.

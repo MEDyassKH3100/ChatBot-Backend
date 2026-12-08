@@ -11,7 +11,7 @@ Les deux commandes mesurent `controller/`, `model/`, `routers/`, `auth.js`, `adm
 
 Le second pourcentage est plus bas parce que cette commande ne rejoue pas les suites unitaire et d’intégration. Les deux chiffres restent séparés. Un pourcentage ne rend pas la suite sécurité verte.
 
-HTML : `coverage/baseline/index.html` et `coverage/security/index.html`. Le texte du terminal tronque la colonne des lignes non couvertes. Les plages ci-dessous viennent du HTML. Ces dossiers recopient le source mesuré. Ils ne vont pas dans Git. Le dépôt n’a pas de `.gitignore` : c’est SEC-12, hors de cette phase.
+HTML : `coverage/baseline/index.html` et `coverage/security/index.html`. Le texte du terminal tronque la colonne des lignes non couvertes. Les plages ci-dessous viennent du HTML. Ces dossiers recopient le source mesuré. Ils ne vont pas dans Git. Au 8 décembre 2026, `.gitignore` ignore `coverage/`.
 
 ## Suite verte, par fichier
 
@@ -41,3 +41,38 @@ La suite verte laisse entiers, ou presque :
 Les `catch` des compteurs admin et de plusieurs routes utilisateur sont aussi non exécutés. Ce sont des branches d’erreur, pas les chemins nominaux.
 
 Les routeurs, `adminauth.js` dans la suite verte, et `attestation.model.js` sont couverts à 100 % sur les quatre mesures.
+
+## Phase 5.8, le 8 décembre 2026
+
+Node.js 22.17.0. Les commandes sont celles du plan, sans `--check-coverage` et sans `npm audit fix`. La mesure ajoute `mailer.js` et `public-account.js`. `ratelimit.js` n’est pas dans la liste mesurée. Le tableau du 7 décembre reste le repère de la phase 4.
+
+| Commande | Résultat | Sortie |
+|---|---|---|
+| `npm test` | 70 verts | 0 |
+| `npm run test:security` | 30 verts, API-01 en échec | 1 |
+| `npm run test:coverage` | 70 verts. Instructions 71,72 %. Branches 69,42 %. Fonctions 95,65 %. Lignes 71,72 % | 0 |
+| `npm run test:coverage:security` | 30 verts, API-01 en échec. Instructions 48,75 %. Branches 64,86 %. Fonctions 60,86 %. Lignes 48,75 % | 1 |
+| `npm audit` | 9 avis : 1 critique, 3 hauts, 5 modérés. Lecture seule | 1 |
+
+Les tests de sécurité corrigés pendant les lots 5.1 à 5.7 passent. API-01 n’a pas été corrigé : c’est le lot 5.4b. Aucun secret n’apparaît dans ces sorties.
+
+Suite verte, fichiers mesurés le 8 décembre :
+
+| Fichier | Instructions | Branches | Fonctions | Lignes |
+|---|---|---|---|---|
+| `adminauth.js` | 100 | 100 | 100 | 100 |
+| `auth.js` | 94,87 | 90,90 | 100 | 94,87 |
+| `public-account.js` | 100 | 100 | 100 | 100 |
+| `user.controller.js` | 89,51 | 72 | 100 | 89,51 |
+| `admin.controller.js` | 78,37 | 45,83 | 100 | 78,37 |
+| `index.js` | 60,34 | 33,33 | 100 | 60,34 |
+| `mailer.js` | 55,55 | 50 | 100 | 55,55 |
+| `config/db.js` | 35,71 | 50 | 100 | 35,71 |
+| `attestation.controller.js` | 30,94 | 62,16 | 81,81 | 30,94 |
+| `attestation.model.js` | 100 | 100 | 100 | 100 |
+| `user.model.js` | 98,19 | 90,90 | 100 | 98,19 |
+| routeurs | 100 | 100 | 100 | 100 |
+
+Les branches laissées de côté sont le transport Gmail, le secret JWT vide, la connexion `owner`, `listen`, et les deux générateurs PDF. `generateStageRequestPDF` n’est pas appelé. `generatePDF` s’arrête encore avant l’année et l’URL.
+
+`npm audit` ne cite plus mongoose, express, nodemailer, jws ni axios. Restent `tar` (critique, installation de bcrypt), `@mapbox/node-pre-gyp`, `brace-expansion`, `minimatch`, et les outils de test `c8`, `mocha`, `glob`, `rimraf`, `test-exclude`. Ce ne sont pas des chemins de requête.
