@@ -1,8 +1,9 @@
 const UserModel = require("../model/user.model");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const nodemailer = require("nodemailer");
 const crypto = require("crypto");
+const transporter = require("../mailer");
+const publicAccount = require("../public-account");
 
 
 
@@ -11,37 +12,6 @@ const crypto = require("crypto");
 function generateOTP() {
   return crypto.randomInt(100000, 1000000);
 }
-
-function publicAccount(user) {
-  return {
-    _id: user.id,
-    nom: user.nom,
-    prenom: user.prenom,
-    cin: user.cin,
-    identifiant: user.identifiant,
-    email: user.email,
-    role: user.role,
-    isBanned: user.isBanned,
-    isVerified: user.isVerified,
-  };
-}
-
-function createMailTransport() {
-  if (process.env.NODE_ENV === "test") {
-    return nodemailer.createTransport({ jsonTransport: true });
-  }
-  const user = process.env.MAIL_USER;
-  const pass = process.env.MAIL_PASS;
-  if (!user || !pass) {
-    throw new Error("MAIL_USER and MAIL_PASS are required");
-  }
-  return nodemailer.createTransport({
-    service: "Gmail",
-    auth: { user, pass },
-  });
-}
-
-const transporter = createMailTransport();
 
 function readJwtSecret() {
   const secret = process.env.JWT_SECRET;

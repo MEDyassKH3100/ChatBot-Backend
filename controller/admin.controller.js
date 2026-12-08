@@ -1,5 +1,6 @@
 const Attestation = require("../model/attestation.model");
 const User = require("../model/user.model");
+const publicAccount = require("../public-account");
 const mongoose = require("mongoose");
 
 // Fonction pour obtenir le nombre total d'utilisateurs
@@ -81,20 +82,6 @@ function scalarFilter(query, allowedKeys) {
         }
     }
     return filters;
-}
-
-function publicAccount(user) {
-    return {
-        _id: user.id,
-        nom: user.nom,
-        prenom: user.prenom,
-        cin: user.cin,
-        identifiant: user.identifiant,
-        email: user.email,
-        role: user.role,
-        isBanned: user.isBanned,
-        isVerified: user.isVerified,
-    };
 }
 
 // Fonctions pour la gestion de filtrage et de recherche (simplifiée)

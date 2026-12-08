@@ -12,7 +12,6 @@ if (require.main === module) {
 const express = require("express");
 const helmet = require("helmet");
 const db = require("./config/db");
-const UserModel = require("./model/user.model");
 const app = express();
 app.use(
   helmet({
@@ -23,24 +22,12 @@ app.use(
 );
 const userRouter = require("./routers/user.router");
 const morgan = require("morgan");
-const AttestationModel = require("./model/attestation.model");
 const attestationRouter = require("./routers/attestation.route");
 const auth = require("./auth");
 const adminRouter =require ("./routers/admin.router");
-const adminAuth = require("./adminauth");
 
-function requireStaticToken(req, res, next) {
-  const header = req.headers.authorization;
-  const token = header && header.split(" ")[1];
-  if (!token) {
-    return res.status(401).json({ message: "Accès refusé. Aucun token fourni." });
-  }
-  return auth(req, res, next);
-}
-
-// Fichiers de public/ : favicon et PDF, seulement avec un jeton.
-app.use("/favicon.ico", requireStaticToken, express.static("public"));
-app.use("/public", requireStaticToken, express.static("public"));
+app.use("/favicon.ico", auth.requireBearer, express.static("public"));
+app.use("/public", auth.requireBearer, express.static("public"));
 
 const port = 3000;
 app.use(express.json({ limit: "100kb" }));

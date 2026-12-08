@@ -26,3 +26,14 @@ module.exports = (req, res, next) => {
         res.status(400).json({ message: 'Token invalide.' });
     }
 };
+
+function requireBearer(req, res, next) {
+    const header = req.headers.authorization;
+    const token = header && header.split(' ')[1];
+    if (!token) {
+        return res.status(401).json({ message: "Accès refusé. Aucun token fourni." });
+    }
+    return module.exports(req, res, next);
+}
+
+module.exports.requireBearer = requireBearer;

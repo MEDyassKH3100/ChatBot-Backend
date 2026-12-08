@@ -3,21 +3,10 @@ const UserController = require("../controller/user.controller");
 const auth = require("../auth");
 const sensitiveAttemptLimit = require("../ratelimit");
 
-function requireAccountList(req, res, next) {
-  const header = req.headers.authorization;
-  const token = header && header.split(" ")[1];
-  if (!token) {
-    return res
-      .status(401)
-      .json({ message: "Accès refusé. Aucun token fourni." });
-  }
-  return auth(req, res, next);
-}
-
 router
   .route("/")
   .post(sensitiveAttemptLimit, UserController.register) // Sign UP
-  .get(requireAccountList, UserController.getAll); // afficher les users
+  .get(auth.requireBearer, UserController.getAll); // afficher les users
 
 // Route pour ajouter un administrateur (seulement accessible aux admins)
 router.post("/admin", auth, UserController.addAdmin);

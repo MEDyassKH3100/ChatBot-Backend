@@ -6,14 +6,14 @@ Agents : lire [AGENTS.md](AGENTS.md), puis [CONTEXT.md](CONTEXT.md) pour le dét
 
 ## Installation
 
-Prérequis : Node.js, et MongoDB qui écoute sur `mongodb://localhost:27017/owner` ([`config/db.js`](config/db.js)).
+Prérequis : Node.js 22, et MongoDB qui écoute sur `mongodb://localhost:27017/owner` ([`config/db.js`](config/db.js)).
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Le serveur écoute sur `http://localhost:3000`. Le script npm est `dev` (`nodemon index.js`).
+`npm ci` installe exactement `package-lock.json`. `node_modules/` n’est pas dans Git : chaque machine construit le sien, y compris le binaire bcrypt. Copier `.env.example` vers `.env` et y mettre `JWT_SECRET`, `MAIL_USER` et `MAIL_PASS` avant de lancer le serveur hors test. Le serveur écoute sur `http://localhost:3000`. Le script npm est `dev` (`nodemon index.js`, dépendance de développement).
 
 ## Contact
 

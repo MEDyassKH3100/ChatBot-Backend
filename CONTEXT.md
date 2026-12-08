@@ -28,7 +28,7 @@ Do NOT load: `node_modules/`, generated PDFs in `public/`, or `.cursor/skills/ic
 | Universe | What belongs |
 |---|---|
 | live | accounts, attestations, JWT gate, admin counts, both PDF writers, Gmail mail |
-| leftover | `templates/demande_stage_template.pdf` (no JS path loads it); PDFs already sitting in `public/`; npm packages `twilio` and `axios` (listed in `package.json`, not required by application files) |
+| leftover | `templates/demande_stage_template.pdf` (no JS path loads it); PDFs already sitting in `public/` |
 | ghost | a Gemini chatbot, `src/controllers`, Message, Conversation; a Reclamation collection; User fields `name` and `activityLogs` |
 
 ## User
@@ -45,7 +45,7 @@ Loading the file registers two models on one schema. `db.model("user", ...)` run
 
 **Does not hit:** attestation `status`, either PDF template, the admin route list.
 
-**Surfaces:** `/user` routes. Mail for signup verification and password OTP goes through nodemailer in `user.controller.js:15-21`. The transport's address and password are hardcoded there. This file does not copy them.
+**Surfaces:** `/user` routes. Mail for signup verification and password OTP is sent by [mailer.js](mailer.js). Outside tests it reads `MAIL_USER` and `MAIL_PASS`. Tests use nodemailer's JSON transport. This file does not copy those values.
 
 ## Attestation
 

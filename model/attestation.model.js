@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const db = require("../config/db");
 
 // Importer le modèle User
 const User = require("./user.model");

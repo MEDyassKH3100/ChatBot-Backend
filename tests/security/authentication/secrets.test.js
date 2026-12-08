@@ -11,7 +11,10 @@ const {
 
 describe("secret exposure", function () {
   it("SEC-01 the mail controller no longer contains a literal password", function () {
-    const source = readSource("controller/user.controller.js");
+    const source = [
+      readSource("controller/user.controller.js"),
+      readSource("mailer.js"),
+    ].join("\n");
     assert.equal(literalMailPassword(source), false);
   });
 
