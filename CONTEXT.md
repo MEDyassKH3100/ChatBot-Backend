@@ -53,7 +53,7 @@ One stored document request. Code name: `Attestation` in [attestation.model.js](
 
 `status` is `En attente`, `Validé`, or `Refusé` (`attestation.model.js:21-25`). On save, `fullName` is rewritten from the joined user (`attestation.model.js:33-38`). Create still passes `req.user.prenom` (`attestation.controller.js:17`), but the JWT payload is only `{id, role}` (`user.controller.js:347-349`), so the hook is the name that sticks.
 
-Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The stage-request writer saves `type` `Attestation de Stage` and `status` `Validé` (`attestation.controller.js:328-337`). Admin totals count those exact strings (`admin.controller.js:46` and `admin.controller.js:56`).
+Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The stage-request writer saves `type` `Attestation de Stage` and `status` `Validé` (`attestation.controller.js:328-337`). Admin totals count those exact strings (`admin.controller.js:46` and `admin.controller.js:56`). A user list is filtered by `studentId`. Read, update, delete, and `generatePDF` answer 403 when the stored role is not `admin` and `studentId` is not the token account. The PDF check runs before `new PDFDocument()`.
 
 **Hits:** [attestation.route.js](routers/attestation.route.js), [attestation.controller.js](controller/attestation.controller.js), [admin.controller.js](controller/admin.controller.js), files written under `public/`.
 
@@ -61,9 +61,9 @@ Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The st
 
 ## Gate
 
-[auth.js](auth.js) reads `Authorization: Bearer`, verifies it, and sets `req.user` to the payload. [adminauth.js](adminauth.js) then requires `req.user.role === "admin"`. It does not load the user and it does not verify a token. Routers that need an admin call `auth`, then `adminauth` (`admin.router.js:6`). `addAdmin` and `banUser` check `role` again inside the controller.
+[auth.js](auth.js) reads `Authorization: Bearer`, verifies it, and sets `req.user` to the payload. [adminauth.js](adminauth.js) reloads `User.role` and requires `admin`. It does not verify a token. A missing `req.user` throws `TypeError` before the query. Routers that need an admin call `auth`, then `adminauth` (`admin.router.js:6`). `addAdmin` and `banUser` reload the stored role inside the controller.
 
-`GET /user` (`getAll`) has no auth (`user.router.js:8`).
+`GET /user` (`getAll`) requires a bearer token (`user.router.js`).
 
 **Hits:** every route that passes `auth` or `adminauth`.
 
@@ -71,7 +71,7 @@ Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The st
 
 ## Server
 
-[index.js](index.js) listens on port `3000` only when it is the process entry point (`index.js:28-32`), serves `public/`, and mounts `/user`, `/attestation`, and `/admin`. Requiring [db.js](config/db.js) connects to `mongodb://localhost:27017/owner` when `NODE_ENV` is not `test` (`config/db.js:3-12`). Tests use a temporary database named `esprit-test`. See [test-environment.md](docs/testing/test-environment.md).
+[index.js](index.js) listens on port `3000` only when it is the process entry point (`index.js:45-48`). `/favicon.ico` and `/public` require a bearer token. The process mounts `/user`, `/attestation`, and `/admin`. Requiring [db.js](config/db.js) connects to `mongodb://localhost:27017/owner` when `NODE_ENV` is not `test` (`config/db.js:3-12`). Tests use a temporary database named `esprit-test`. See [test-environment.md](docs/testing/test-environment.md).
 
 `npm run dev` is `nodemon index.js`. `package.json` has no `start` script.
 

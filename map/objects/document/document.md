@@ -12,7 +12,7 @@ Un document stocké est une `Attestation`. Lu le 2026-12-07 sur le commit `4c271
 
 ## Why this shape
 
-Le statut et le type sont des chaînes que les compteurs admin comparent telles quelles. Réclamation et demande de stage ne sont pas des modèles. La mise à jour ignore `status`, `studentId` et `pdfPath`. Champs : [database-audit.md](../../../docs/audit/database-audit.md).
+Le statut et le type sont des chaînes que les compteurs admin comparent telles quelles. Réclamation et demande de stage ne sont pas des modèles. Un compte voit ses attestations. Un autre compte reçoit 403. Un admin n’y accède qu’après relecture du rôle stocké. La mise à jour ignore `status`, `studentId` et `pdfPath`. Champs : [database-audit.md](../../../docs/audit/database-audit.md).
 
 ## Shape
 
@@ -43,4 +43,4 @@ Le statut et le type sont des chaînes que les compteurs admin comparent telles 
 
 - Source: [model/attestation.model.js](../../../model/attestation.model.js)
 - Audit: [database-audit.md](../../../docs/audit/database-audit.md)
-- Finding : [SEC-07](../../../docs/audit/technical-debt.md). Liste, lecture, mise à jour, suppression et `generatePDF` ne comparent pas `studentId` au jeton. La création le pose depuis le jeton. `PUT` passe `req.body` à `findByIdAndUpdate` (`attestation.controller.js:64-67`). Non rejoué.
+- Finding : [SEC-07](../../../docs/audit/technical-debt.md). La liste filtre `studentId`, sauf rôle `admin` relu en base. Lecture, mise à jour, suppression et `generatePDF` répondent 403 à un autre compte, avant `new PDFDocument()`. La création pose `studentId` depuis le jeton. La mise à jour ignore `status`, `studentId` et `pdfPath`.

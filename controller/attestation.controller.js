@@ -5,6 +5,37 @@ const PDFKit = require("pdfkit");
 const fs = require("fs");
 const path = require("path");
 const { PDFDocument, rgb, StandardFonts } = require("pdf-lib");
+async function reloadedRole(req) {
+  if (!req.user || !req.user.id) {
+    return "";
+  }
+  const stored = await User.findById(req.user.id).select("role");
+  return stored ? stored.role : "";
+}
+
+async function attestationAccess(req, attestation) {
+  if (!attestation) {
+    return "missing";
+  }
+  const role = await reloadedRole(req);
+  const owner = String(attestation.studentId) === String(req.user && req.user.id);
+  if (role === "admin" || owner) {
+    return "allowed";
+  }
+  return "forbidden";
+}
+
+function refuseAttestation(res, access) {
+  if (access === "missing") {
+    res.status(400).send({ message: "Attestation non trouvée" });
+    return true;
+  }
+  if (access === "forbidden") {
+    res.status(403).send({ message: "Accès refusé" });
+    return true;
+  }
+  return false;
+}
 
 
 //faire une reclamation
@@ -34,7 +65,9 @@ exports.createAttestation = async (req, res) => {
 
 exports.getAllAttestations = async (req, res) => {
   try {
-    const attestations = await Attestation.find();
+    const role = await reloadedRole(req);
+    const filter = role === "admin" ? {} : { studentId: req.user.id };
+    const attestations = await Attestation.find(filter);
     res.status(200).send(attestations);
   } catch (error) {
     res.status(400).send({
@@ -47,8 +80,9 @@ exports.getAllAttestations = async (req, res) => {
 exports.getAttestationById = async (req, res) => {
   try {
     const attestation = await Attestation.findById(req.params.id);
-    if (!attestation) {
-      return res.status(400).send({ message: "Attestation non trouvée" });
+    const access = await attestationAccess(req, attestation);
+    if (refuseAttestation(res, access)) {
+      return;
     }
     res.status(200).send(attestation);
   } catch (error) {
@@ -61,6 +95,11 @@ exports.getAttestationById = async (req, res) => {
 
 exports.updateAttestation = async (req, res) => {
   try {
+    const existing = await Attestation.findById(req.params.id);
+    const access = await attestationAccess(req, existing);
+    if (refuseAttestation(res, access)) {
+      return;
+    }
     const allowed = ["type", "fullName", "course", "year", "additionalDetails", "dateIssued", "issuedBy"];
     const updates = {};
     for (const key of allowed) {
@@ -88,6 +127,11 @@ exports.updateAttestation = async (req, res) => {
 
 exports.deleteAttestation = async (req, res) => {
   try {
+    const existing = await Attestation.findById(req.params.id);
+    const access = await attestationAccess(req, existing);
+    if (refuseAttestation(res, access)) {
+      return;
+    }
     const attestation = await Attestation.findByIdAndDelete(req.params.id);
     if (!attestation) {
       return res.status(400).send({ message: "Attestation non trouvée" });
@@ -106,13 +150,16 @@ exports.generatePDF = async (req, res) => {
     const attestationId = req.params.id;
     console.log("Generating PDF for Attestation ID:", attestationId);
 
-    const attestation = await Attestation.findById(attestationId).populate(
-      "studentId"
-    );
+    const attestation = await Attestation.findById(attestationId);
 
     if (!attestation) {
       console.log("Attestation not found");
       return res.status(400).send({ message: "Attestation non trouvée" });
+    }
+
+    const access = await attestationAccess(req, attestation);
+    if (refuseAttestation(res, access)) {
+      return;
     }
 
     

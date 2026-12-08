@@ -1,6 +1,6 @@
 # Environnement de test
 
-Phase 4.1, le 7 décembre 2026, sur `test/backend-testing-infrastructure`. La décision reste [testing-strategy.md](testing-strategy.md). La checklist est [2026-12-07-testing-environment.md](../superpowers/plans/2026-12-07-testing-environment.md). Les unitaires sont dans [unit-test-report.md](unit-test-report.md). L’API est dans [integration-test-report.md](integration-test-report.md). Les régressions de sécurité sont dans [security-regression-report.md](security-regression-report.md). La couverture est dans [coverage-report.md](coverage-report.md). La revue est dans [phase-4-final-review.md](phase-4-final-review.md). Les phases 5.1, 5.2 et 5.3 sont faites. La phase 5.4 n’est pas commencée.
+Phase 4.1, le 7 décembre 2026, sur `test/backend-testing-infrastructure`. La décision reste [testing-strategy.md](testing-strategy.md). La checklist est [2026-12-07-testing-environment.md](../superpowers/plans/2026-12-07-testing-environment.md). Les unitaires sont dans [unit-test-report.md](unit-test-report.md). L’API est dans [integration-test-report.md](integration-test-report.md). Les régressions de sécurité sont dans [security-regression-report.md](security-regression-report.md). La couverture est dans [coverage-report.md](coverage-report.md). La revue est dans [phase-4-final-review.md](phase-4-final-review.md). Les phases 5.1, 5.2, 5.3 et 5.4 sont faites. La phase 5.4b n’est pas commencée.
 
 ## Versions
 

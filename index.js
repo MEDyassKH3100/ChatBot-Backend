@@ -21,12 +21,18 @@ const auth = require("./auth");
 const adminRouter =require ("./routers/admin.router");
 const adminAuth = require("./adminauth");
 
-// Chemin absolu vers le dossier public
-app.use(express.static('public'));
+function requireStaticToken(req, res, next) {
+  const header = req.headers.authorization;
+  const token = header && header.split(" ")[1];
+  if (!token) {
+    return res.status(401).json({ message: "Accès refusé. Aucun token fourni." });
+  }
+  return auth(req, res, next);
+}
 
-// Middleware pour servir le favicon
-app.use('/favicon.ico', express.static('public/favicon.ico'));
-app.use('/public', express.static('public'));
+// Fichiers de public/ : favicon et PDF, seulement avec un jeton.
+app.use("/favicon.ico", requireStaticToken, express.static("public"));
+app.use("/public", requireStaticToken, express.static("public"));
 
 const port = 3000;
 app.use(express.json());

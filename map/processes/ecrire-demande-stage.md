@@ -31,7 +31,7 @@ Le statut passe à `Validé` à la ligne 336, dans le même mouvement que l’é
 
 | Surface | Role |
 |---|---|
-| `public/` | sert le fichier sans auth (`index.js:14` et `index.js:18`) |
+| `public/` | reçoit le fichier. `/public` exige un jeton (`index.js`) |
 
 ## See
 

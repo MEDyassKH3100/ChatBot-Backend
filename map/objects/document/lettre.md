@@ -35,7 +35,7 @@ La demande de stage remplit un PDF existant. La page « Attestation de Réussite
 
 | Surface | Role |
 |---|---|
-| `public/` | reçoit le fichier écrit, servi sans auth par `index.js:14` et par `index.js:18` |
+| `public/` | reçoit le fichier écrit. `/public` et `/favicon.ico` exigent un jeton (`index.js`) |
 
 ## See
 

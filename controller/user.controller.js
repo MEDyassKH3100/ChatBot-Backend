@@ -273,7 +273,8 @@ exports.verifyEmail = async (req, res) => {
 // Fonction pour ajouter un administrateur
 exports.addAdmin = async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    const actor = await UserModel.findById(req.user.id).select("role");
+    if (!actor || actor.role !== "admin") {
       return res
         .status(400)
         .json({
@@ -323,7 +324,8 @@ exports.addAdmin = async (req, res) => {
 // Fonction pour bannir un utilisateur
 exports.banUser = async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    const actor = await UserModel.findById(req.user.id).select("role");
+    if (!actor || actor.role !== "admin") {
       return res
         .status(400)
         .json({

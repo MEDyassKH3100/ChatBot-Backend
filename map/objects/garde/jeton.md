@@ -12,13 +12,13 @@ La garde est un JWT `{ id, role }` d’une heure, algorithme HS256. Ce n’est p
 
 ## Why this shape
 
-Le rôle voyage dans le jeton. `adminauth.js` ne recharge pas le compte. Changer cette forme change toutes les routes qui montent `auth`.
+Le rôle voyage dans le jeton. `adminauth.js` relit le rôle stocké avant d’ouvrir une route admin. `addAdmin` et `banUser` font la même relecture. Changer cette forme change toutes les routes qui montent `auth`.
 
 ## Shape
 
 - Signature : `controller/user.controller.js:364-370`. Ne pas recopier le second argument.
 - Vérification : `auth.js:22`, limitée à HS256. Réponse 400 : `auth.js:18` et `auth.js:26`.
-- Rôle : `adminauth.js:3`. Le 400 est à la ligne 4.
+- Rôle : `adminauth.js` relit `User.role`. Un `req.user` absent lève `TypeError` avant la requête. Le 400 « administrateur » suit un rôle stocké autre que `admin`.
 
 ## Connected to
 
