@@ -10,7 +10,7 @@
     "test:security": "mocha tests/security",
     "test:coverage": "c8 --all --include 'controller/**' --include 'model/**' --include 'routers/**' --include auth.js --include adminauth.js --include mailer.js --include public-account.js --include index.js --include 'config/**' --exclude 'tests/**' --exclude 'public/**' --exclude 'templates/**' --exclude 'coverage/**' --reporter text --reporter html --reports-dir coverage/baseline mocha tests/unit tests/integration",
     "test:coverage:security": "c8 --all --include 'controller/**' --include 'model/**' --include 'routers/**' --include auth.js --include adminauth.js --include mailer.js --include public-account.js --include index.js --include 'config/**' --exclude 'tests/**' --exclude 'public/**' --exclude 'templates/**' --exclude 'coverage/**' --reporter text --reporter html --reports-dir coverage/security mocha tests/security",
-    "dev": "nodemon index.js"
+    "dev": "nodemon --exec \"node --env-file=.env\" index.js"
   },
   "keywords": [],
   "author": "",

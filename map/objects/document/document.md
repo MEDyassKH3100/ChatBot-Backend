@@ -43,4 +43,4 @@ Le statut et le type sont des chaînes que les compteurs admin comparent telles 
 
 - Source: [model/attestation.model.js](../../../model/attestation.model.js)
 - Audit: [database-audit.md](../../../docs/audit/database-audit.md)
-- Finding : [SEC-07](../../../docs/audit/technical-debt.md). La liste filtre `studentId`, sauf rôle `admin` relu en base. Lecture, mise à jour, suppression et `generatePDF` répondent 403 à un autre compte, avant `new PDFDocument()`. La création pose `studentId` depuis le jeton. La mise à jour ignore `status`, `studentId` et `pdfPath`.
+- Finding : [SEC-07](../../../docs/audit/technical-debt.md). La liste filtre `studentId`, sauf rôle `admin` relu en base. Lecture, mise à jour, suppression et `generatePDF` répondent 403 à un autre compte, avant `new PDFKit()`. L’année est imprimée telle quelle. L’URL de réussite utilise l’hôte de la requête. La création pose `studentId` depuis le jeton. La mise à jour ignore `status`, `studentId` et `pdfPath`.

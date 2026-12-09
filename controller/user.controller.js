@@ -13,6 +13,12 @@ function generateOTP() {
   return crypto.randomInt(100000, 1000000);
 }
 
+const schoolEmail = /^[A-Za-z]+\.[A-Za-z]+@esprit\.tn$/;
+
+function isSchoolEmail(value) {
+  return typeof value === "string" && schoolEmail.test(value);
+}
+
 function readJwtSecret() {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
@@ -331,12 +337,15 @@ exports.banUser = async (req, res) => {
 };
 
 // afficher tous les users
-exports.getAll = (req, res) => {
-  UserModel.find()
-    .then((users) => res.status(200).json(users.map(publicAccount)))
-    .catch(() =>
-      res.status(400).json({ message: "Erreur lors de la récupération des comptes" })
-    );
+exports.getAll = async (req, res) => {
+  try {
+    const stored = await UserModel.findById(req.user.id).select("role");
+    const query = stored && stored.role === "admin" ? {} : { _id: req.user.id };
+    const users = await UserModel.find(query);
+    res.status(200).json(users.map(publicAccount));
+  } catch (error) {
+    res.status(400).json({ message: "Erreur lors de la récupération des comptes" });
+  }
 };
 
 // Fonction de login
@@ -344,6 +353,9 @@ exports.login = async (req, res) => {
   const { email, mdp } = req.body;
 
   try {
+    if (!isSchoolEmail(email)) {
+      return res.status(400).json({ message: "Utilisateur non trouvé" });
+    }
     const user = await UserModel.findOne({ email });
     if (!user) {
       return res.status(400).json({ message: "Utilisateur non trouvé" });
@@ -427,6 +439,9 @@ exports.updateProfile = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
   const { email } = req.body;
   try {
+    if (!isSchoolEmail(email)) {
+      return res.status(400).json({ message: "Utilisateur non trouvé" });
+    }
     const user = await UserModel.findOne({ email: email });
     if (!user) {
       return res.status(400).json({ message: "Utilisateur non trouvé" });

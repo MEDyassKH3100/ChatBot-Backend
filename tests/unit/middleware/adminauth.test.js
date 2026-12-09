@@ -19,7 +19,13 @@ function invoke(req) {
       },
     };
     try {
-      adminauth(req, res, () => resolve({ next: true, req, res }));
+      const returned = adminauth(req, res, (error) =>
+        resolve({ next: true, error: error || null, req, res })
+      );
+      Promise.resolve(returned).then(
+        () => {},
+        (error) => resolve({ next: false, error, crashed: true })
+      );
     } catch (error) {
       reject(error);
     }
@@ -53,5 +59,12 @@ describe("adminauth middleware", function () {
 
   it("throws when req.user is missing", async function () {
     await assert.rejects(() => invoke({}), TypeError);
+  });
+
+  it("forwards a stored-role lookup error", async function () {
+    const result = await invoke({ user: { id: "not-an-id", role: "admin" } });
+    assert.equal(result.crashed, undefined);
+    assert.equal(result.next, true);
+    assert.equal(result.error instanceof Error, true);
   });
 });

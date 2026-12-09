@@ -149,7 +149,7 @@ Routes réelles seulement.
 
 `POST /user`, `POST /user/forgotpassword` et `GET /user/verifyemail/:token` attendent le transport de test. Ils n’entrent pas dans cette suite verte avant cela, pour ne pas envoyer de mail.
 
-`POST /attestation/generate-pdf/:id` et la demande de stage n’entrent pas dans la suite verte : le premier appelle `year.getFullYear()` (`attestation.controller.js:140`) et un `port` absent (ligne 149). Le test de ce contrat est API-01, dans la suite sécurité. Les PDF déjà dans `public/` ne sont pas ouverts.
+`POST /attestation/generate-pdf/:id` est couvert par API-01 dans la suite sécurité. La demande de stage n’est pas appelée. Les PDF déjà dans `public/` ne sont pas ouverts.
 
 ### Sécurité — s’exécutent, peuvent échouer
 
@@ -168,6 +168,9 @@ Oracle = remédiation du backlog, pas le comportement actuel. Un échec est le r
 | SEC-09 | rôle changé en base après émission du jeton | l’ancien jeton est refusé sur une route admin |
 | SEC-10 | OTP d’un autre compte sur `POST /user/resetpassword` | refus |
 | SEC-16 | opérateur MongoDB dans `otp` sur `POST /user/resetpassword` | refus, hash inchangé, OTP encore stocké |
+| SEC-17 | objet, tableau ou email hors format sur `login` et `forgotpassword` | 400, aucun OTP écrit |
+| SEC-18 | jeton d’un autre compte sur le PDF généré | 403. Le propriétaire reçoit le fichier |
+| SEC-19 | `GET /user` | un compte ne voit pas un autre. Un admin stocké voit les deux. Aucun `mdp` |
 | SEC-11 | `GET` d’un fichier sous le serveur statique, sans jeton | refus |
 | SEC-14 | jeton d’un algorithme non attendu | refusé par `jwt.verify` |
 | API-01 | attestation dont `year` est une chaîne | génération qui n’appelle pas `getFullYear` et dont l’URL n’utilise pas `port` |

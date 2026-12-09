@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-`npm ci` installe exactement `package-lock.json`. `node_modules/` n’est pas dans Git : chaque machine construit le sien, y compris le binaire bcrypt. Copier `.env.example` vers `.env` et y mettre `JWT_SECRET`, `MAIL_USER` et `MAIL_PASS` avant de lancer le serveur hors test. Le serveur écoute sur `http://localhost:3000`. Le script npm est `dev` (`nodemon index.js`, dépendance de développement).
+`npm ci` installe exactement `package-lock.json`. `node_modules/` n’est pas dans Git : chaque machine construit le sien, y compris le binaire bcrypt. Copier `.env.example` vers `.env` et y mettre `JWT_SECRET`, `MAIL_USER` et `MAIL_PASS` avant de lancer le serveur hors test. `npm run dev` charge ce fichier avec `node --env-file=.env`. Le serveur écoute sur `http://localhost:3000`.
 
 ## Contact
 

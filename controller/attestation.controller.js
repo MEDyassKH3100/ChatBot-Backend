@@ -165,7 +165,7 @@ exports.generatePDF = async (req, res) => {
     const filePath = path.join(publicDir, `attestation_${Date.now()}.pdf`);
 
     // Créer un nouveau document PDF
-    const doc = new PDFDocument();
+    const doc = new PDFKit();
 
     // Ajouter une gestion des erreurs pour le WriteStream
     const writeStream = fs.createWriteStream(filePath);
@@ -182,7 +182,7 @@ exports.generatePDF = async (req, res) => {
     doc.moveDown();
     doc.fontSize(18).text(`Nom: ${attestation.fullName}`);
     doc.text(`Cours: ${attestation.course}`);
-    doc.text(`Année: ${attestation.year.getFullYear()}`);
+    doc.text(`Année: ${attestation.year}`);
     doc.text(`Émis par: ${attestation.issuedBy}`);
     doc.text(`Détails supplémentaires: ${attestation.additionalDetails}`);
 
@@ -191,9 +191,20 @@ exports.generatePDF = async (req, res) => {
 
     // Envoyer le fichier PDF généré en réponse
     writeStream.on("finish", () => {
-      const fileUrl = `${req.protocol}://${req.hostname}:${port}/public/${path.basename(filePath)}`;
-      res.send({url: fileUrl});
-  });
+      attestation.pdfPath = path.basename(filePath);
+      attestation
+        .save()
+        .then(() => {
+          const fileUrl = `${req.protocol}://${req.get("host")}/public/${path.basename(filePath)}`;
+          res.send({ url: fileUrl });
+        })
+        .catch(() => {
+          fs.unlink(filePath, () => {});
+          if (!res.headersSent) {
+            res.status(400).send({ message: "Erreur lors de la génération du PDF" });
+          }
+        });
+    });
   } catch (error) {
     res
       .status(400)
@@ -371,11 +382,16 @@ exports.generateStageRequestPDF = async (req, res) => {
         type: "Attestation de Stage",
         course,
         year,
-        pdfPath: outputPath ,
+        pdfPath: path.basename(outputPath),
         status: "Validé", // Statut validé car le reçu est correct
       });
 
-      await newAttestation.save();
+      try {
+        await newAttestation.save();
+      } catch (error) {
+        fs.unlinkSync(outputPath);
+        throw error;
+      }
 
       // Envoyer le fichier PDF généré en réponse
       res.download(outputPath);

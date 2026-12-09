@@ -28,7 +28,8 @@ const sensitiveAttemptLimit = rateLimit({
         return probe;
       }
     }
-    return req.ip || "unknown";
+    const routeKey = `${req.baseUrl || ""}${req.path || ""}`;
+    return `${routeKey}:${req.ip || "unknown"}`;
   },
   validate: false,
 });

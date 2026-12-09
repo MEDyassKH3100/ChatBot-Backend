@@ -61,4 +61,24 @@ Fichiers : `controller/user.controller.js`, `tests/security/input-validation/otp
 
 Avant : le test SEC-16 échoue, sortie 1, réponse 200, hash changé. Après : le test passe, sortie 0, réponse 400. `npm test` : 70 verts, sortie 0. `npm run test:security` : 31 verts, API-01 reste rouge, sortie 1.
 
-Limite : `login` et `forgotPassword` passent encore `email` tel quel à `findOne`. Ce n’est pas SEC-16.
+SEC-17, le 9 décembre 2026. `login` et `forgotPassword` n’envoient `email` à `findOne` que si c’est une chaîne `prenom.nom@esprit.tn`. Un objet, un tableau ou un autre format reçoit 400 `Utilisateur non trouvé`, sans écrire d’OTP.
+
+SEC-18. `/public/:name` exige un jeton. `favicon.ico` est servi à ce compte. Tout autre fichier n’est servi que si `pdfPath` est ce nom de fichier et que le rôle stocké est `admin` ou que `studentId` est le compte du jeton. `pdfPath` ne contient pas le chemin du disque. Si l’enregistrement échoue, le fichier nouveau est supprimé.
+
+SEC-19. `GET /user` ne renvoie que le compte du jeton. Un rôle `admin` relu en base reçoit toute la liste publique, sans `mdp`.
+
+`adminauth` attrape l’erreur de `findById` et appelle `next(error)`. En production, le limiteur sépare les quatre routes dans la clé. `npm run dev` charge `.env` avec `node --env-file`.
+
+Exception CORS : aucune origine n’est décidée. SEC-15 vérifie qu’il n’y a pas d’en-tête `Access-Control-Allow-Origin`.
+
+Exception humaine : l’ancien mot de passe mail doit être révoqué chez le fournisseur. Ce dépôt ne le fait pas et n’ouvre pas de session SMTP.
+
+Après ces lots : `npm test` 71 verts, sortie 0. `npm run test:security` 43 verts, sortie 0.
+
+## API-01, le 9 décembre 2026
+
+Cause confirmée sur le test rouge : `new PDFDocument()` appelle pdf-lib, le `catch` répond 400, et les lignes `year.getFullYear()` et `port` ne sont pas atteintes. `year` est une chaîne. `port` n’est pas déclaré dans `generatePDF`.
+
+Correctif, dans `generatePDF` seulement : `new PDFKit()`, l’année imprimée telle quelle, l’URL `${req.protocol}://${req.get("host")}/public/...`. La demande de stage n’est pas modifiée.
+
+Avant : API-01, sortie 1, 400. Après : sortie 0, 200. `npm test` : 70 verts, sortie 0. `npm run test:security` : 32 verts, sortie 0. Le fichier créé sous `public/` est retiré par le test. Les deux PDF de stage déjà suivis restent.

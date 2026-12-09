@@ -53,7 +53,7 @@ One stored document request. Code name: `Attestation` in [attestation.model.js](
 
 `status` is `En attente`, `Validé`, or `Refusé` (`attestation.model.js:21-25`). On save, `fullName` is rewritten from the joined user (`attestation.model.js:33-38`). Create still passes `req.user.prenom` (`attestation.controller.js:17`), but the JWT payload is only `{id, role}` (`user.controller.js:347-349`), so the hook is the name that sticks.
 
-Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The stage-request writer saves `type` `Attestation de Stage` and `status` `Validé` (`attestation.controller.js:328-337`). Admin totals count those exact strings (`admin.controller.js:46` and `admin.controller.js:56`). A user list is filtered by `studentId`. Read, update, delete, and `generatePDF` answer 403 when the stored role is not `admin` and `studentId` is not the token account. The PDF check runs before `new PDFDocument()`.
+Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The stage-request writer saves `type` `Attestation de Stage` and `status` `Validé` (`attestation.controller.js:328-337`). Admin totals count those exact strings (`admin.controller.js:46` and `admin.controller.js:56`). A user list is filtered by `studentId`. Read, update, delete, and `generatePDF` answer 403 when the stored role is not `admin` and `studentId` is not the token account. The PDF check runs before `new PDFKit()`.
 
 **Hits:** [attestation.route.js](routers/attestation.route.js), [attestation.controller.js](controller/attestation.controller.js), [admin.controller.js](controller/admin.controller.js), files written under `public/`.
 
@@ -63,7 +63,7 @@ Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The st
 
 [auth.js](auth.js) reads `Authorization: Bearer`, verifies it, and sets `req.user` to the payload. [adminauth.js](adminauth.js) reloads `User.role` and requires `admin`. It does not verify a token. A missing `req.user` throws `TypeError` before the query. Routers that need an admin call `auth`, then `adminauth` (`admin.router.js:6`). `addAdmin` and `banUser` reload the stored role inside the controller.
 
-`GET /user` (`getAll`) requires a bearer token (`user.router.js`).
+`GET /user` (`getAll`) requires a bearer token (`user.router.js`). A stored `admin` sees every public account. Any other role sees only the token account.
 
 **Hits:** every route that passes `auth` or `adminauth`.
 
@@ -71,16 +71,16 @@ Create defaults `type` to `Reclamation` (`attestation.controller.js:18`). The st
 
 ## Server
 
-[index.js](index.js) listens on port `3000` only when it is the process entry point. `/favicon.ico` and `/public` require a bearer token. JSON bodies are limited to 100kb. Helmet sets API headers and does not choose a CORS origin. The process mounts `/user`, `/attestation`, and `/admin`. Requiring [db.js](config/db.js) connects to `mongodb://localhost:27017/owner` when `NODE_ENV` is not `test` (`config/db.js:3-12`). Tests use a temporary database named `esprit-test`. See [test-environment.md](docs/testing/test-environment.md).
+[index.js](index.js) listens on port `3000` only when it is the process entry point. `/favicon.ico` requires a bearer token. `/public/:name` requires a bearer token, then serves `favicon.ico` to that account, and serves any other file only when the stored `pdfPath` is that file name and the stored role is `admin` or the account owns the attestation. `pdfPath` is the file name, not a disk path. A failed save deletes the new file. JSON bodies are limited to 100kb. Helmet sets API headers and does not choose a CORS origin. No client origin is decided, so there is no allowlist. The process mounts `/user`, `/attestation`, and `/admin`. Requiring [db.js](config/db.js) connects to `mongodb://localhost:27017/owner` when `NODE_ENV` is not `test` (`config/db.js:3-12`). Tests use a temporary database named `esprit-test`. See [test-environment.md](docs/testing/test-environment.md).
 
-`npm run dev` is `nodemon index.js`. `package.json` has no `start` script.
+`npm run dev` runs `node --env-file=.env` through nodemon. `package.json` has no `start` script. Login and forgot-password accept an email only when it matches the school pattern before `findOne`. Production rate-limit keys include the route.
 
 ## PDF
 
 Two writers, two libraries.
 
-- `POST /attestation/generate-pdf/:id` builds a new PDFKit file, `public/attestation_<timestamp>.pdf`, titled "Attestation de Réussite" (`attestation.controller.js:96-150`). The success URL uses a `port` binding that this file does not declare (`attestation.controller.js:149`). It also calls `attestation.year.getFullYear()` (`attestation.controller.js:140`) while `year` is a String on the schema.
-- `POST /attestation/generate-stage-request-pdf` loads [templates/attestation.pdf](templates/attestation.pdf) with pdf-lib (`attestation.controller.js:183`), writes `public/attestation_de_stage<timestamp>.pdf`, stores the attestation, and downloads the file.
+- `POST /attestation/generate-pdf/:id` builds a PDFKit file, `public/attestation_<timestamp>.pdf`, titled "Attestation de Réussite" (`attestation.controller.js:168-190`). The year string is printed as stored (`attestation.controller.js:185`). The success URL uses the request host (`attestation.controller.js:194`).
+- `POST /attestation/generate-stage-request-pdf` loads [templates/attestation.pdf](templates/attestation.pdf) with pdf-lib (`attestation.controller.js:226`), writes `public/attestation_de_stage<timestamp>.pdf`, stores the attestation, and downloads the file.
 
 `templates/demande_stage_template.pdf` is leftover. No application file reads it.
 
